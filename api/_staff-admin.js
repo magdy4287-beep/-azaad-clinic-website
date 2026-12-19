@@ -26,14 +26,14 @@ async function readJson(req) {
   });
 }
 async function appwriteRequest(path, options = {}) {
-  const endpoint = String(process.env.APPWRITE_ENDPOINT || '').replace(/\\/$/, '');
+  const endpoint = String(process.env.APPWRITE_ENDPOINT || '').replace(/\/$/, '');
   const project = String(process.env.APPWRITE_PROJECT_ID || '').trim();
   const apiKey = String(process.env.APPWRITE_API_KEY || '').trim();
   if (!endpoint || !project || !apiKey) throw new Error('APPWRITE_RUNTIME_NOT_CONFIGURED');
   return fetch(`${endpoint}${path}`, { ...options, headers: { 'X-Appwrite-Project': project, 'X-Appwrite-Key': apiKey, accept: 'application/json', ...(options.headers || {}) } });
 }
 async function appwriteAccount(secret) {
-  const endpoint = String(process.env.APPWRITE_ENDPOINT || '').replace(/\\/$/, '');
+  const endpoint = String(process.env.APPWRITE_ENDPOINT || '').replace(/\/$/, '');
   const project = String(process.env.APPWRITE_PROJECT_ID || '').trim();
   if (!endpoint || !project || !secret) return null;
   const cookie = `a_session_${project}=${secret}; a_session_${project}_legacy=${secret}`;
@@ -197,7 +197,7 @@ async function listStaff(identity) {
     from public.clinic_staff s left join public.clinic_branches b on b.id = s.branch_id
     where lower(btrim(coalesce(s.department,''))) = lower(btrim(${identity.staff.department}))
       and s.branch_id = ${identity.staff.branch_id}
-      and upper(s.role) in ('SECRETARY','RECEPTION','CASHIER','DOCTOR','NURSE','MARKETING')
+      and upper(s.role) in ('SECRETARY','RECEPTION','CASHIER','DOCTOR','MARKETING')
     order by lower(coalesce(s.full_name, s.username, s.email, '')) asc
   `;
 }
@@ -271,7 +271,7 @@ export default async function handler(req, res) {
       const userResponse = await appwriteRequest(`/users/${encodeURIComponent(target.auth_user_id)}`);
       const appwriteUser = userResponse.ok ? await userResponse.json() : null;
       if (!appwriteUser?.$id || String(appwriteUser.phone || '') !== phone) return json(res, { error: 'phone_not_bound_to_auth' }, 409);
-      const endpoint = String(process.env.APPWRITE_ENDPOINT || '').replace(/\\/$/, '');
+      const endpoint = String(process.env.APPWRITE_ENDPOINT || '').replace(/\/$/, '');
       const tokenResponse = await fetch(`${endpoint}/account/tokens/phone`, { method: 'POST', headers: { 'X-Appwrite-Project': String(process.env.APPWRITE_PROJECT_ID || '').trim(), 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ userId: appwriteUser.$id, phone }) });
       if (!tokenResponse.ok) return json(res, { error: 'otp_send_failed' }, 502);
       await audit(sql, identity, 'PASSWORD_RESET_OTP_SENT', 'clinic_staff', target.id, { channel: 'sms' });
@@ -289,7 +289,7 @@ export default async function handler(req, res) {
       const userResponse = await appwriteRequest(`/users/${encodeURIComponent(target.auth_user_id)}`);
       const appwriteUser = userResponse.ok ? await userResponse.json() : null;
       if (!appwriteUser?.$id || String(appwriteUser.phone || '') !== phone) return json(res, { error: 'phone_not_bound_to_auth' }, 409);
-      const endpoint = String(process.env.APPWRITE_ENDPOINT || '').replace(/\\/$/, '');
+      const endpoint = String(process.env.APPWRITE_ENDPOINT || '').replace(/\/$/, '');
       const project = String(process.env.APPWRITE_PROJECT_ID || '').trim();
       await audit(sql, identity, 'PASSWORD_RESET_OTP_VERIFICATION_REQUESTED', 'clinic_staff', target.id, { channel: 'sms' });
       const sessionResponse = await fetch(`${endpoint}/account/sessions/phone`, { method: 'PUT', headers: { 'X-Appwrite-Project': project, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ userId: appwriteUser.$id, secret }) });
