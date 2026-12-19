@@ -35,7 +35,9 @@ jobs:
 
       - name: Fail if the build changed canonical source outside provenance materialization
         env:
-          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          # qa/vercel-build.py prefers GITHUB_SHA, which is the PR merge commit SHA.
+          # Keep the checkout assertion above pinned to the exact PR head SHA.
+          EXPECTED_SHA: ${{ github.sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -53,23 +55,14 @@ jobs:
             exit 1
           fi
           diff="$(git diff --unified=0 -- admin.html)"
-          if ! printf '%s\n' "$diff" | grep -Eq '^\+<meta name="azaad-build-sha" content="'"$EXPECTED_SHA"'">
-
-      - name: Upload canonicality diagnostic on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: azaad-source-canonicality-diagnostic
-          path: source-canonicality.patch
-          if-no-files-found: ignore
-; then
+          if ! printf '%s\n' "$diff" | grep -Fqx -- "+<meta name=\"azaad-build-sha\" content=\"$EXPECTED_SHA\">"; then
             echo 'SOURCE-CANONICALITY-GATE: FAIL'
             echo 'admin.html changed, but not only by the exact expected build provenance marker.'
             printf '%s\n' "$diff"
             printf '%s\n' "$diff" > source-canonicality.patch
             exit 1
           fi
-          additions="$(printf '%s\n' "$diff" | grep -Ec '^\+' || true)"
+          additions="$(printf '%s\n' "$diff" | grep -Ec '^\+[^+]' || true)"
           deletions="$(printf '%s\n' "$diff" | grep -Ec '^-[^-]' || true)"
           if [ "$additions" -ne 1 ] || [ "$deletions" -ne 0 ]; then
             echo 'SOURCE-CANONICALITY-GATE: FAIL'
