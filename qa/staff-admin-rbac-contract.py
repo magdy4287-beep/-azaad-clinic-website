@@ -34,6 +34,7 @@ checks = {
     "existing staff are not silently assigned a fabricated branch": "Existing staff remain unassigned" in migration,
     "audit events are not swallowed": "STAFF_ADMIN_AUDIT_WRITE_FAILED" in api and "staff-admin audit write skipped" not in api,
     "Appwrite identities receive the required ID-only Neon FK anchor": "randomUUID()" in api and "insert into auth.users (id)" in api and "Appwrite remains the authentication provider" in api,
+    "NURSE remains disabled until its separate RBAC migration is active": all("NURSE" not in source for source in (policy, api, ui)),
 }
 failed = [name for name, passed in checks.items() if not passed]
 for name, passed in checks.items():
