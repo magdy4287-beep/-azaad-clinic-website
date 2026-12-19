@@ -4,7 +4,7 @@
   if (window.__AZAAD_STAFF_MANAGEMENT_RUNTIME__) return;
   window.__AZAAD_STAFF_MANAGEMENT_RUNTIME__ = true;
   const state = { staff: [], branches: [], profile: null, initialized: false, loading: false, role: '' };
-  const ROLES = ['OWNER','ADMIN','MANAGER','SECRETARY','CASHIER','RECEPTION','DOCTOR','NURSE','MARKETING'];
+  const ROLES = ['OWNER','ADMIN','MANAGER','SECRETARY','CASHIER','RECEPTION','DOCTOR','MARKETING'];
   const OPERATIONAL_ROLES = ['SECRETARY','CASHIER','RECEPTION','DOCTOR','NURSE','MARKETING'];
   const MANAGEMENT_ROLES = new Set(['OWNER','ADMIN','MANAGER']);
   const panel = () => document.getElementById('staff') || document.getElementById('staffPanel');
