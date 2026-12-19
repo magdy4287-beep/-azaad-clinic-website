@@ -53,7 +53,7 @@ jobs:
             exit 1
           fi
           diff="$(git diff --unified=0 -- admin.html)"
-          if ! printf '%s\n' "$diff" | grep -Eq '^\+<meta name="azaad-build-sha" content="'"$EXPECTED_SHA"'">; then
+          if ! printf '%s\n' "$diff" | grep -Fqx -- "+<meta name=\"azaad-build-sha\" content=\"$EXPECTED_SHA\">"; then
             echo 'SOURCE-CANONICALITY-GATE: FAIL'
             echo 'admin.html changed, but not only by the exact expected build provenance marker.'
             printf '%s\n' "$diff"
