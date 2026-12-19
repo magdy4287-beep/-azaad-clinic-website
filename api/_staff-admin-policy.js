@@ -75,9 +75,9 @@ export function authorizeStaffAdmin({ actor, action, target = null, input = {} }
     if (!sameDepartment(actor, target) || !sameBranch(actor, target)) return deny('outside_department_branch_scope');
     if (!OPERATIONAL_ROLES.has(roleOf(target))) return deny('manager_cannot_manage_privileged_staff');
     if (normalizedAction === 'update') {
-      if (input.role != null && String(input.role).trim().toUpperCase() !== roleOf(target)) return deny('manager_cannot_change_roles');
-      if (input.department != null && !sameDepartment(actor, { department: input.department })) return deny('manager_cannot_change_department');
-      if (input.branch_id != null && !sameBranch(actor, { branch_id: input.branch_id })) return deny('manager_cannot_change_branch');
+      if (input.role != null) return deny('manager_cannot_change_roles');
+      if (input.department != null) return deny('manager_cannot_change_department');
+      if (input.branch_id != null) return deny('manager_cannot_change_branch');
     }
     return allow('manager_manages_same_department_and_branch');
   }
