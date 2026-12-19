@@ -2,7 +2,7 @@ import { neon } from '@neondatabase/serverless';
 import { authorizeStaffAdmin, resolveStaffScope } from './_staff-admin-policy.js';
 
 const COOKIE = 'azaad_admin_appwrite_session';
-const STAFF_ROLES = new Set(['OWNER', 'ADMIN', 'MANAGER', 'SECRETARY', 'RECEPTION', 'CASHIER', 'DOCTOR', 'NURSE', 'MARKETING']);
+const STAFF_ROLES = new Set(['OWNER', 'ADMIN', 'MANAGER', 'SECRETARY', 'RECEPTION', 'CASHIER', 'DOCTOR', 'MARKETING']);
 
 function json(res, body, status = 200) {
   res.statusCode = status;
