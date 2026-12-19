@@ -34,7 +34,7 @@ export function authorizeStaffAdmin({ actor, action, target = null, input = {} }
   if (actorRole === 'OWNER') {
     if (!new Set(['list', 'list_branches', 'create', 'update', 'disable', 'reactivate', ...OWNER_ONLY_ACTIONS, 'create_branch']).has(normalizedAction)) return deny('unsupported_action');
     if (normalizedAction === 'create' && !VALID_ROLES.has(String(input.role || '').trim().toUpperCase())) return deny('invalid_role');
-    if (normalizedAction === 'disable' && target && idOf(actor) === idOf(target)) return deny('cannot_change_own_account_status');
+    if (['suspend', 'disable', 'archive'].includes(normalizedAction) && target && idOf(actor) === idOf(target)) return deny('cannot_change_own_account_status');
     return allow('owner_full_access');
   }
 
