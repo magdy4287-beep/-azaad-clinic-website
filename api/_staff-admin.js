@@ -241,7 +241,7 @@ export default async function handler(req, res) {
     const body = await readJson(req);
     const action = String(body.action || '').trim().toLowerCase();
     const decision = authorizeStaffAdmin({ actor: identity.staff, action, input: body });
-    if (['list','list_branches','create','create_branch'].includes(action)) {
+    if (['list','list_branches','create','create_branch','request_phone_otp','verify_phone_otp'].includes(action)) {
       if (!decision.allowed) return json(res, { error: decision.reason }, 403);
     }
     const sql = identity.sql;
