@@ -1,5 +1,5 @@
 const OPERATIONAL_ROLES = new Set([
-  'SECRETARY', 'CASHIER', 'RECEPTION', 'DOCTOR', 'NURSE', 'MARKETING',
+  'SECRETARY', 'CASHIER', 'RECEPTION', 'DOCTOR', 'MARKETING',
 ]);
 const VALID_ROLES = new Set(['OWNER', 'ADMIN', 'MANAGER', ...OPERATIONAL_ROLES]);
 const OWNER_ONLY_ACTIONS = new Set(['reset_password', 'revoke_sessions', 'change_username', 'request_phone_otp', 'verify_phone_otp', 'suspend', 'archive']);
