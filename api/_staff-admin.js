@@ -1,4 +1,5 @@
 import { neon } from '@neondatabase/serverless';
+import { randomUUID } from 'node:crypto';
 import { authorizeStaffAdmin, resolveStaffScope } from './_staff-admin-policy.js';
 
 const COOKIE = 'azaad_admin_appwrite_session';
@@ -98,7 +99,7 @@ async function createUser(staff, identity, res) {
 
   const response = await appwriteRequest('/users', {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ userId: 'unique()', email, password, name: fullName }),
+    body: JSON.stringify({ userId: randomUUID(), email, password, name: fullName }),
   });
   if (!response.ok) {
     const detail = await response.json().catch(() => ({}));
@@ -107,12 +108,17 @@ async function createUser(staff, identity, res) {
   const user = await response.json();
   try {
     const rows = await sql`
-      with created as (
+      with identity_anchor as (
+        -- auth.users is an ID-only compatibility anchor; Appwrite remains the authentication provider.
+        insert into auth.users (id) values (${user.$id})
+        on conflict (id) do update set id = excluded.id
+        returning id
+      ), created as (
         insert into public.clinic_staff
           (auth_user_id, full_name, username, email, phone, role, active, account_status, department, branch_id, doctor_id, created_by)
-        values
-          (${user.$id}, ${fullName}, ${String(staff.username || '').trim().toLowerCase() || null}, ${email},
-           ${String(staff.phone || '').trim() || null}, ${role}, true, 'active', ${department}, ${branchId}, ${doctorId}, ${identity.staff.id})
+        select identity_anchor.id, ${fullName}, ${String(staff.username || '').trim().toLowerCase() || null}, ${email},
+               ${String(staff.phone || '').trim() || null}, ${role}, true, 'active', ${department}, ${branchId}, ${doctorId}, ${identity.staff.id}
+        from identity_anchor
         returning id, auth_user_id, full_name, username, email, phone, role, active, account_status, department, branch_id, doctor_id
       ), logged as (
         insert into public.clinic_audit_events
