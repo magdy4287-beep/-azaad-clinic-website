@@ -17,7 +17,7 @@ const otherBranch = { id:'doctor-4', role:'DOCTOR', department:'Cardiology', bra
 const peerManager = { id:'manager-2', role:'MANAGER', department:'Cardiology', branch_id:'branch-a' };
 
 test('OWNER retains full staff administration including security operations', () => {
-  for (const action of ['list','create','update','disable','reactivate','reset_password','revoke_sessions','change_username','create_branch']) {
+  for (const action of ['list','list_branches','create','update','disable','reactivate','suspend','archive','reset_password','revoke_sessions','change_username','request_phone_otp','verify_phone_otp','create_branch']) {
     assert.equal(authorizeStaffAdmin({actor:owner,action,target:doctor,input:{role:'DOCTOR'}}).allowed, true, action);
   }
 });
@@ -35,6 +35,9 @@ test('ADMIN manages operational staff and managers but cannot touch OWNER or ADM
   }
   assert.equal(authorizeStaffAdmin({actor:admin,action:'create',input:{role:'OWNER',department:'Cardiology',branch_id:'branch-a'}}).allowed, false);
   assert.equal(authorizeStaffAdmin({actor:admin,action:'create',input:{role:'ADMIN',department:'Cardiology',branch_id:'branch-a'}}).allowed, false);
+  assert.equal(authorizeStaffAdmin({actor:admin,action:'create',input:{role:'MANAGER',department:'Cardiology',branch_id:'branch-a'}}).allowed, true);
+  assert.equal(authorizeStaffAdmin({actor:admin,action:'create',input:{role:'MANAGER',department:'Cardiology'}}).allowed, false);
+  for (const action of ['request_phone_otp','verify_phone_otp','suspend','archive']) assert.equal(authorizeStaffAdmin({actor:admin,action}).allowed, false, action);
 });
 
 test('MANAGER can manage only operational staff matching both department and branch', () => {
@@ -54,6 +57,8 @@ test('MANAGER scope is server-derived and cannot be reassigned through create/up
   assert.equal(authorizeStaffAdmin({actor:manager,action:'update',target:sameScopeDoctor,input:{branch_id:'branch-b'}}).allowed, false);
   assert.equal(authorizeStaffAdmin({actor:manager,action:'create',input:{role:'MANAGER'}}).allowed, false);
   assert.equal(authorizeStaffAdmin({actor:manager,action:'create',input:{role:'DOCTOR'}}).allowed, true);
+  assert.equal(authorizeStaffAdmin({actor:manager,action:'create_branch'}).allowed, false);
+  for (const action of ['reset_password','revoke_sessions','change_username','request_phone_otp','verify_phone_otp']) assert.equal(authorizeStaffAdmin({actor:manager,action,target:sameScopeDoctor}).allowed, false, action);
 });
 
 test('MANAGER without both assigned dimensions fails closed', () => {
@@ -64,6 +69,7 @@ test('MANAGER without both assigned dimensions fails closed', () => {
 
 test('self-disable and unknown roles/actions fail closed', () => {
   assert.equal(authorizeStaffAdmin({actor:manager,action:'disable',target:manager}).allowed, false);
+  assert.equal(authorizeStaffAdmin({actor:owner,action:'disable',target:owner}).allowed, false);
   assert.equal(authorizeStaffAdmin({actor:{id:'x',role:'UNKNOWN'},action:'list'}).allowed, false);
   assert.equal(authorizeStaffAdmin({actor:manager,action:'unknown_action'}).allowed, false);
   assert.equal(authorizeStaffAdmin({actor:{...manager,role:'SECRETARY'},action:'list'}).allowed, false);
