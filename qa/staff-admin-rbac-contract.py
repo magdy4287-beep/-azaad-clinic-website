@@ -33,6 +33,7 @@ checks = {
     "branch dimension is represented by a canonical Neon table and FK": "CREATE TABLE IF NOT EXISTS public.clinic_branches" in migration and "REFERENCES public.clinic_branches(id)" in migration,
     "existing staff are not silently assigned a fabricated branch": "Existing staff remain unassigned" in migration,
     "audit events are not swallowed": "STAFF_ADMIN_AUDIT_WRITE_FAILED" in api and "staff-admin audit write skipped" not in api,
+    "Appwrite identities receive the required ID-only Neon FK anchor": "randomUUID()" in api and "insert into auth.users (id)" in api and "Appwrite remains the authentication provider" in api,
 }
 failed = [name for name, passed in checks.items() if not passed]
 for name, passed in checks.items():
