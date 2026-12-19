@@ -74,4 +74,5 @@ test('self-disable and unknown roles/actions fail closed', () => {
   assert.equal(authorizeStaffAdmin({actor:{id:'x',role:'UNKNOWN'},action:'list'}).allowed, false);
   assert.equal(authorizeStaffAdmin({actor:manager,action:'unknown_action'}).allowed, false);
   assert.equal(authorizeStaffAdmin({actor:{...manager,role:'SECRETARY'},action:'list'}).allowed, false);
+  assert.equal(authorizeStaffAdmin({actor:owner,action:'create',input:{role:'NURSE'}}).allowed, false);
 });
