@@ -35,7 +35,9 @@ jobs:
 
       - name: Fail if the build changed canonical source outside provenance materialization
         env:
-          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          # qa/vercel-build.py prefers GITHUB_SHA, which is the PR merge commit SHA.
+          # Keep the checkout assertion above pinned to the exact PR head SHA.
+          EXPECTED_SHA: ${{ github.sha }}
         shell: bash
         run: |
           set -euo pipefail
