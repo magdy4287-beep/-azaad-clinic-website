@@ -46,8 +46,9 @@
     if (!target || document.getElementById('staffManagementCenter')) return Boolean(target);
     const box = document.createElement('div');
     box.id = 'staffManagementCenter'; box.className = 'card'; box.dir = 'rtl';
-    box.innerHTML = `<div class="panel-head"><div><h2>👥 إدارة الموظفين</h2><div class="muted">Appwrite Identity + Neon Staff API · Department + Branch authorization</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="staffBranchAddButton" class="btn btn-secondary" type="button">🏢 إضافة فرع</button><button id="staffAddButton" class="btn btn-primary" type="button">➕ إضافة موظف</button></div></div><div id="staffManagementStats" class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:15px 0"></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0"><input id="staffSearch" type="search" autocomplete="off" placeholder="🔎 الاسم / البريد / الهاتف" style="flex:1;min-width:240px"><select id="staffRoleFilter" style="min-width:180px"><option value="">كل الوظائف</option>${ROLES.map(r=>`<option value="${r}">${r}</option>`).join('')}</select></div><div class="table-wrap"><table style="min-width:980px"><thead><tr><th>الاسم</th><th>البريد</th><th>الوظيفة</th><th>القسم</th><th>الفرع</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="staffTableBody"></tbody></table></div><div id="staffMessage" class="muted" style="margin-top:12px"></div>`;
+    box.innerHTML = `<div class="panel-head"><div><h2>👥 إدارة الموظفين</h2><div class="muted">Appwrite Identity + Neon Staff API · Department + Branch authorization</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="staffRefreshButton" class="btn btn-secondary" type="button">↻ تحديث</button><button id="staffBranchAddButton" class="btn btn-secondary" type="button">🏢 إضافة فرع</button><button id="staffAddButton" class="btn btn-primary" type="button">➕ إضافة موظف</button></div></div><div id="staffManagementStats" class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:15px 0"></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0"><input id="staffSearch" type="search" autocomplete="off" placeholder="🔎 الاسم / البريد / الهاتف" style="flex:1;min-width:240px"><select id="staffRoleFilter" style="min-width:180px"><option value="">كل الوظائف</option>${ROLES.map(r=>`<option value="${r}">${r}</option>`).join('')}</select></div><div class="table-wrap"><table style="min-width:980px"><thead><tr><th>الاسم</th><th>البريد</th><th>الوظيفة</th><th>القسم</th><th>الفرع</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="staffTableBody"></tbody></table></div><div id="staffMessage" class="muted" style="margin-top:12px"></div>`;
     target.appendChild(box);
+    document.getElementById('staffRefreshButton').addEventListener('click', load);
     document.getElementById('staffAddButton').addEventListener('click', createStaff);
     document.getElementById('staffBranchAddButton').addEventListener('click', createBranch);
     document.getElementById('staffSearch').addEventListener('input', renderRows);
@@ -181,9 +182,11 @@
   }
 
   async function initialize() {
-    if(state.initialized || !panel()) return;
+    if (!panel()) return;
     const currentRole = role();
-    if (!currentRole || !MANAGEMENT_ROLES.has(currentRole)) return;
+    if (!currentRole) return;
+    if (!MANAGEMENT_ROLES.has(currentRole)) return;
+    if (state.initialized) { await load(); return; }
     state.initialized=true;
     await load();
   }
