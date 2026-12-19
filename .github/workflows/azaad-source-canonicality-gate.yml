@@ -53,16 +53,7 @@ jobs:
             exit 1
           fi
           diff="$(git diff --unified=0 -- admin.html)"
-          if ! printf '%s\n' "$diff" | grep -Eq '^\+<meta name="azaad-build-sha" content="'"$EXPECTED_SHA"'">
-
-      - name: Upload canonicality diagnostic on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: azaad-source-canonicality-diagnostic
-          path: source-canonicality.patch
-          if-no-files-found: ignore
-; then
+          if ! printf '%s\n' "$diff" | grep -Eq '^\+<meta name="azaad-build-sha" content="'"$EXPECTED_SHA"'">; then
             echo 'SOURCE-CANONICALITY-GATE: FAIL'
             echo 'admin.html changed, but not only by the exact expected build provenance marker.'
             printf '%s\n' "$diff"
