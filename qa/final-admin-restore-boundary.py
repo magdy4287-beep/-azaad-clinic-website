@@ -73,7 +73,7 @@ if not re.search(r'window\.AZAAD_RESTORE_STAFF_PROFILE\s*\(\s*\)', text): raise 
 # patient-appointment-actions.js is intentionally retired; its runtime ownership was
 # moved to the canonical lazy-admin-modules registry. It must not be treated as a
 # required physical runtime file by this syntax sweep.
-RUNTIME_JS = {'admin.js','admin-enhancements-v1.js','admin-english-hardening.js','admin-patient-icon-guard.js','azaad-role-experience.js','patient-financial-summary.js','doctors-center-v2.js','doctor-staff-binding.js','doctor-staff-convert.js','services-center-v2.js','scheduling-v2.js','marketing-studio-v4.js','marketing-intelligence-loader.js','staff-management.js','admin-calendar-center.js'}
+RUNTIME_JS = {'admin.js','admin-enhancements-v1.js','admin-english-hardening.js','admin-patient-icon-guard.js','azaad-role-experience.js','patient-financial-summary.js','doctors-center-v2.js','doctor-staff-binding.js','doctor-staff-convert.js','services-center-v2.js','scheduling-v2.js','admin-scheduling-management.js','marketing-studio-v4.js','marketing-intelligence-loader.js','staff-management.js','admin-calendar-center.js'}
 failures = []
 for name in sorted(RUNTIME_JS):
     path = Path(name)
