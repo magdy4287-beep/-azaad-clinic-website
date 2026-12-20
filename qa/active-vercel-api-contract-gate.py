@@ -15,12 +15,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / 'vercel.json'
 FAILURES = []
 NODE_HANDLER_PATTERN = re.compile(
-    r'export\\s+default\\s+async\\s+function\\s+\\w*\\s*\\(\\s*([^,()]+)\\s*,\\s*([^,()]+)\\s*\\)'
+    r'export\s+default\s+async\s+function\s+\w*\s*\(\s*([^,()]+)\s*,\s*([^,()]+)\s*\)'
 )
 EDGE_HANDLER_PATTERN = re.compile(
-    r'export\\s+default\\s+async\\s+function\\s+\\w*\\s*\\(\\s*request\\s*\\)'
+    r'export\s+default\s+async\s+function\s+\w*\s*\(\s*request\s*\)'
 )
-EDGE_CONFIG_PATTERN = re.compile(r"runtime\\s*:\\s*['\\"]edge['\\"]")
+EDGE_CONFIG_PATTERN = re.compile(r"runtime\s*:\s*['\"]edge['\"]")
 
 entrypoints = []
 if not CONFIG.is_file():
@@ -53,12 +53,12 @@ for path in entrypoints:
     if is_edge:
         if not EDGE_HANDLER_PATTERN.search(text):
             FAILURES.append(f'{relative}: Edge route missing Web Request handler signature')
-        if re.search(r'\\bnew\\s+Request\\s*\\(', text):
+        if re.search(r'\bnew\s+Request\s*\(', text):
             FAILURES.append(f'{relative}: unexpected nested Request constructor')
     else:
-        if re.search(r'\\bnew\\s+Response\\s*\\(', text):
+        if re.search(r'\bnew\s+Response\s*\(', text):
             FAILURES.append(f'{relative}: Web Response constructor in Node route')
-        if re.search(r'\\bnew\\s+Request\\s*\\(', text):
+        if re.search(r'\bnew\s+Request\s*\(', text):
             FAILURES.append(f'{relative}: Web Request constructor in Node route')
         if EDGE_HANDLER_PATTERN.search(text):
             FAILURES.append(f'{relative}: Vercel handler missing res parameter')
