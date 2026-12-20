@@ -35,7 +35,7 @@ test('patient assistant refuses medical-record requests without returning record
 });
 
 test('patient assistant refuses invoice requests without returning billing data', async () => {
-  const result = await invoke('Please email my invoice');
+  const result = await invoke('Please email my invoice', 'en');
   assert.equal(result.statusCode, 200);
   assert.equal(result.parsed.allowed, false);
   assert.equal(result.parsed.in_clinic_only, true);
