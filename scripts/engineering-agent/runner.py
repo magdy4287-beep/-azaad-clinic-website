@@ -1,6 +1,7 @@
 """Bounded GitHub Actions repair runner. No production data or raw workflow logs are accessed."""
 from __future__ import annotations
 import argparse
+import base64
 import json
 import os
 import subprocess
@@ -138,7 +139,8 @@ def verification_plan(paths: list[str]) -> list[list[str]]:
 
 def run_verifications(paths: list[str], root: Path) -> list[dict]:
     results = []
-    environment = dict(os.environ)
+    safe_keys = {"PATH", "HOME", "LANG", "LC_ALL", "CI", "RUNNER_OS", "RUNNER_TEMP", "GITHUB_WORKSPACE", "GITHUB_REPOSITORY", "TMPDIR", "TMP", "TEMP", "SYSTEMROOT", "WINDIR"}
+    environment = {key: value for key, value in os.environ.items() if key in safe_keys}
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
     for command in verification_plan(paths):
         if not validate_command(command).get("allowed"):
@@ -184,12 +186,28 @@ def apply_candidate_patch(patch_text: str, base_sha: str, root: Path) -> dict:
             os.unlink(patch_file)
 
 
+def _git_auth_env(env: dict, token: str) -> dict:
+    value = base64.b64encode(("x-access-token:" + token).encode("utf-8")).decode("ascii")
+    return {
+        **env,
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+        "GIT_CONFIG_VALUE_0": "AUTHORIZATION: basic " + value,
+    }
+
+
 def publish_verified_patch(plan: dict, paths: list[str], root: Path, env: dict) -> dict:
     token = str(env.get("GITHUB_TOKEN") or env.get("GH_TOKEN") or "").strip()
     if not token:
         return {"published": False, "reason": "github_token_unavailable"}
     branch = repair_branch_name(plan["incident"]["fingerprint"])
-    exists = _run(["git", "ls-remote", "--heads", "origin", "refs/heads/" + branch], root)
+    git_env = _git_auth_env(env, token)
+    if _run(["git", "fetch", "origin", "main"], root, timeout=120, env=git_env).returncode != 0:
+        return {"published": False, "reason": "cannot_refresh_main_before_publish"}
+    remote_main = _run(["git", "rev-parse", "origin/main"], root)
+    if remote_main.returncode != 0 or remote_main.stdout.strip() != plan["trusted"]["head_sha"]:
+        return {"published": False, "reason": "stale_incident_main_advanced"}
+    exists = _run(["git", "ls-remote", "--heads", "origin", "refs/heads/" + branch], root, env=git_env)
     if exists.returncode == 0 and exists.stdout.strip():
         return {"published": False, "reason": "repair_branch_already_exists", "branch": branch}
     if _run(["git", "checkout", "-b", branch], root).returncode != 0:
@@ -202,7 +220,7 @@ def publish_verified_patch(plan: dict, paths: list[str], root: Path, env: dict) 
         return {"published": False, "reason": "staged_diff_check_failed"}
     if _run(["git", "commit", "-m", "fix: autonomous repair " + plan["incident"]["fingerprint"][:12]], root).returncode != 0:
         return {"published": False, "reason": "cannot_commit_verified_patch"}
-    if _run(["git", "push", "origin", branch], root, timeout=120).returncode != 0:
+    if _run(["git", "push", "origin", branch], root, timeout=120, env=git_env).returncode != 0:
         return {"published": False, "reason": "cannot_push_repair_branch", "branch": branch}
 
     body = (
