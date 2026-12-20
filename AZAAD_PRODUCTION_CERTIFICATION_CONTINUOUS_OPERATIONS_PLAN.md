@@ -4,11 +4,24 @@ Status: **ACTIVE / CONTINUOUSLY EVIDENCE-GATED**
 
 Emergency DR is **CLOSED**. Controlled Evolution must not reopen the emergency transport/re-entry path.
 
-Current canonical release line: `main` at `ebb7b05a1b71305f4cafb33a35d57456bc148041` (PR #123 merged). Certification state: **NOT PROVEN until fresh evidence for the current mainline is established**.
+## Current canonical mainline checkpoint
 
-> **Evidence boundary:** The blocker tree below is carried-forward evidence from the prior certified investigation and is not a live status assertion for the current mainline. Any blocker listed there must be freshly re-proven against the current exact SHA before being treated as an active blocker. Historical evidence must not be transferred across SHAs.
+- Canonical branch: `main`
+- Current main SHA: `6117c80157419b60b593cadada3690376cba6efd` (PR #149 merged).
+- Vercel production deployment: `dpl_BY4gZrzqkttDGpgkmsSNx5uoLp21` — **READY**, exact SHA match.
+- Production Browser E2E run #2632: **20 passed, 1 skipped**; the privileged enterprise-domain matrix was skipped because the workflow currently authenticates as the Frontdesk identity `frontdesk_azaad`.
+- Clinical Authorization E2E #2245: **PASS**.
+- Security & Regression #2590: **PASS**.
+- Cross-Module Integration #2290: **PASS**.
+- Production Smoke, Operations Health, Phase 12 Security Audit, Release Governance, Patient 360, Appointment, RCM, Payments/Reporting, Locale, AI Operating System, Feature Evolution, Comprehensive System Contract, and Doctor Isolation gates: **PASS**.
+- Public production root: HTTP 200. Vercel runtime error query for the latest 24-hour window: no runtime errors found.
+- The `azaad-clinical-ai-gate.yml` run #357 is marked failed by GitHub but has zero jobs. It has no job-level test result and is tracked as a workflow orchestration/path-filter anomaly, not as a passing or failing clinical-AI test.
+
+**Current certification decision: NOT PROVEN.** The deployment and listed automated gates are successful, but full-domain interactive Production CRUD certification, complete UAT evidence, and the applicable DR/recovery evidence have not all been established for this exact SHA. Do not call the system fully go-live certified based on deployment readiness alone.
 
 ## Carried-forward blocker evidence — requires fresh re-proof
+
+The blocker tree below is historical evidence from prior investigations. It is not a live status assertion for the current mainline. Any blocker listed there must be freshly re-proven against the current exact SHA and canonical Vercel/Appwrite/Neon runtime before being treated as active.
 
 ```text
 Previous verified line: fda2342c...
@@ -20,7 +33,7 @@ Previous verified line: fda2342c...
 │   └── Vercel Production DATABASE_URL
 │       └── neondb_owner password authentication failed at the prior snapshot
 │           ├── /api/admin-auth                     → HTTP 503 (historical)
-│           └── /api/public-clinic-data             → HTTP 503 (historical)
+│           └── /api/public-clinic-data              → HTTP 503 (historical)
 ├── Production Browser E2E
 │   ├── 15/21 PASS                                   → historical evidence
 │   ├── 5 admin/auth failures                        → historical Neon credential evidence
@@ -29,15 +42,17 @@ Previous verified line: fda2342c...
     └── NOT PROVEN at the prior snapshot
 ```
 
-The canonical production architecture remains **Vercel runtime + Appwrite identity/session + Neon data**. Supabase is legacy migration/DR evidence only. A prior Neon failure must not be converted into a current blocker without fresh exact-SHA runtime evidence.
+The canonical production architecture remains **Vercel runtime + Appwrite identity/session + Neon data**. Supabase is legacy migration/DR evidence only. A prior Neon, Appwrite, or retired-provider failure must not be converted into a current blocker without fresh exact-SHA runtime evidence.
 
 ## Evidence discipline
 
 - Never transfer a successful result from an older SHA to a newer SHA.
 - Never transfer a failure from an older SHA to a newer SHA without fresh reproduction.
 - The exact production deployment and exact commit must be identified before interpreting runtime evidence.
-- A successful build/deployment does not prove database credentials, browser behavior, UAT, or certification.
-- A missing or stale evidence item is `NOT PROVEN`, never PASS.
+- A successful build/deployment does not prove database credentials, browser behavior, UAT, DR, or certification.
+- A skipped test is not a pass for the skipped acceptance criterion.
+- A workflow run with zero jobs is not test evidence.
+- A missing or stale evidence item is **NOT PROVEN**, never PASS.
 - Fix environment blockers at the owning platform boundary; do not encode credentials, fallback providers, or test bypasses into application code.
 
 ## Controlled repair rule
@@ -62,7 +77,7 @@ AI: `Authorized user → bounded AI processing → validation → safe response/
 
 Free-only: no paid dependency required for release certification.
 
-Resilience: free/native backup/export/recovery evidence where available; otherwise `NOT PROVEN ON FREE-ONLY STACK`.
+Resilience: free/native backup/export/recovery evidence where available; otherwise **NOT PROVEN ON FREE-ONLY STACK**.
 
 Release: `Requirement → bounded implementation → authorization → validation → security/audit → UAT → AI/fallback → deployment → production smoke/browser verification → evidence → certification`.
 
