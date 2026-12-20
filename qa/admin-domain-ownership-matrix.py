@@ -72,7 +72,7 @@ check('purchasing: browser has no Supabase key or access-token dependency', 'sb_
 check('purchasing: browser uses canonical same-origin API', "'/api/purchases'" in purchasing or '"/api/purchases"' in purchasing)
 check('purchasing: dedicated server boundary exists', purchases_api_path.exists() and 'clinic_purchases' in purchases_api and 'appwrite-neon' in purchases_api and "'purchases'" in gateway)
 check('purchasing: server boundary enforces write roles', 'WRITE_ROLES' in purchases_api and "'OWNER','ADMIN','MANAGER'" in purchases_api)
-check('purchasing: exposes all CRUD HTTP methods', all(re.search(r"method\\s*:\\s*['\\"]" + method + r"['\\"]", purchasing) or re.search(r"call\\([^\\n]*['\\"]" + method + r"['\\"]", purchasing) for method in ('GET','POST','PATCH','DELETE')))
+check('purchasing: exposes all CRUD HTTP methods', all(re.search(r"method\s*:\\s*['\\"]" + method + r"['\\"]", purchasing) or re.search(r"call\([^\\n]*['\\"]" + method + r"['\\"]", purchasing) for method in ('GET','POST','PATCH','DELETE')))
 
 for domain, backend in DOMAINS.items():
     if backend:
