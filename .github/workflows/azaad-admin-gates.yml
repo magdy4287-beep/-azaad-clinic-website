@@ -51,4 +51,4 @@ jobs:
         run: python3 qa/marketing-studio-v4-gate.py
 
       - name: Run enterprise Analytics and Smart Insights API-shape gate
-        run: python3 qa/admin-domain-ownership-matrix.py
+        run: python3 qa/admin-domain-ownership-matrix.py\n\n      - name: Run Admin Doctors CRUD contract gate\n        run: python3 qa/admin-doctors-crud-contract.py\n
