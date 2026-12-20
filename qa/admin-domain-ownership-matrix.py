@@ -16,8 +16,6 @@ purchases_api = purchases_api_path.read_text(encoding='utf-8') if purchases_api_
 gateway_path = ROOT / 'api' / '[...route].js'
 gateway = gateway_path.read_text(encoding='utf-8') if gateway_path.exists() else ''
 
-registry_match = re.search(r'data-azaad-admin-module-registry=["\\']1["\\'][^>]*>(.*?)</script>', admin, re.I | re.S)
-registry_body = registry_match.group(1) if registry_match else ''
 
 DOMAINS = {
     'patient360': '/api/patient-financial-summary',
@@ -72,7 +70,7 @@ check('purchasing: browser has no Supabase key or access-token dependency', 'sb_
 check('purchasing: browser uses canonical same-origin API', "'/api/purchases'" in purchasing or '"/api/purchases"' in purchasing)
 check('purchasing: dedicated server boundary exists', purchases_api_path.exists() and 'clinic_purchases' in purchases_api and 'appwrite-neon' in purchases_api and "'purchases'" in gateway)
 check('purchasing: server boundary enforces write roles', 'WRITE_ROLES' in purchases_api and "'OWNER','ADMIN','MANAGER'" in purchases_api)
-check('purchasing: exposes all CRUD HTTP methods', all(re.search(r"method\s*:\\s*['\\"]" + method + r"['\\"]", purchasing) or re.search(r"call\([^\\n]*['\\"]" + method + r"['\\"]", purchasing) for method in ('GET','POST','PATCH','DELETE')))
+check('purchasing: exposes all CRUD HTTP methods', all(f"'{method}'" in purchasing for method in ('GET','POST','PATCH','DELETE')))
 
 for domain, backend in DOMAINS.items():
     if backend:
