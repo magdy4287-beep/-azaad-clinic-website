@@ -186,6 +186,30 @@ WITH CHECK (
       AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 );
 
+-- Preserve historical marketing records: authenticated staff may read/create/update,
+-- but the API and database do not expose permanent deletion for marketing work items.
+DO $
+DECLARE
+  table_name text;
+  policy_name text;
+BEGIN
+  FOREACH table_name IN ARRAY ARRAY[
+    'clinic_marketing_campaigns',
+    'clinic_marketing_campaign_channels',
+    'clinic_marketing_campaign_posts',
+    'clinic_marketing_posts',
+    'clinic_marketing_publications',
+    'clinic_marketing_leads'
+  ] LOOP
+    policy_name := table_name || '_marketing_no_delete';
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', policy_name, table_name);
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR DELETE TO authenticated USING (false)',
+      policy_name, table_name
+    );
+  END LOOP;
+END $;
+
 -- Keep the central role-permission catalogue aligned with the server policy.
 UPDATE public.clinic_role_permissions
 SET allowed = CASE
