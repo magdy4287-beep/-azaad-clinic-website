@@ -8,6 +8,8 @@
 - Production Browser E2E run #2649 (`50582322946`): **20 passed, 0 failed**.
 - Privileged Admin matrix: **1 passed, 0 failed**. Dedicated privileged CI credentials were present and the test validated an OWNER/ADMIN/MANAGER role while activating/rendering all 19 current Admin navigation panels.
 - Full-domain authenticated data/CRUD certification remains **NOT PROVEN**. The matrix is read-only navigation/rendering evidence.
+
+- Cross-cutting security audit found seven Appwrite → Neon staff lookups that lacked the canonical `account_status='active'` requirement. PR #157 adds a fail-closed predicate to each path; its test-only red phase showed exactly 7 failures, and the updated Vercel build verifier reports 28/28 passed. The PR is still unmerged because the GitHub Vercel status context remains pending. This is a release blocker until the exact candidate is accepted and main is reverified.
 - Clinical-AI push workflow run #395 is reported failed with **zero jobs**. It supplies no job-level test evidence and is tracked separately from product-code test failures.
 
 ## Full-domain certification boundary
