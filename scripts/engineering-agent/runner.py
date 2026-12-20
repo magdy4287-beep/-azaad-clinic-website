@@ -194,6 +194,8 @@ def publish_verified_patch(plan: dict, paths: list[str], root: Path, env: dict) 
         return {"published": False, "reason": "repair_branch_already_exists", "branch": branch}
     if _run(["git", "checkout", "-b", branch], root).returncode != 0:
         return {"published": False, "reason": "cannot_create_isolated_repair_branch"}
+    _run(["git", "config", "user.name", "github-actions[bot]"], root)
+    _run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], root)
     if _run(["git", "add", "--", *paths], root).returncode != 0:
         return {"published": False, "reason": "cannot_stage_allowlisted_patch"}
     if _run(["git", "diff", "--cached", "--check"], root).returncode != 0:
