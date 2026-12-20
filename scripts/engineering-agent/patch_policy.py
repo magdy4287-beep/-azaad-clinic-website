@@ -76,7 +76,7 @@ def validate_patch(patch_text: str) -> dict:
         return {"allowed": False, "reason": "too_many_files", "paths": [], "file_count": len(headers), "bytes": size}
 
     paths = []
-    blocks = re.split(r"(?m)(?=^diff --git )", patch_text)
+    blocks = [block for block in re.split(r"(?m)(?=^diff --git )", patch_text) if block.strip()]
     for block, (old_path, new_path) in zip(blocks, headers):
         if old_path != new_path:
             return {"allowed": False, "reason": "rename_or_path_mismatch", "paths": paths, "file_count": len(headers), "bytes": size}
