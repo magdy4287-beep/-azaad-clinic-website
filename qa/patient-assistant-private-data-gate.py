@@ -4,11 +4,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "server" / "ai" / "patient-assistant-policy.js"
+API = ROOT / "server" / "api" / "platform-patient-assistant.js"
+UI = ROOT / "patient-assistant.js"
+GATEWAY = ROOT / "api" / "[...route].js"
+PAGE = ROOT / "patient.html"
 
-if not POLICY.exists():
-    raise SystemExit("patient assistant privacy gate failed: policy module is missing")
+for path in (POLICY, API, UI, GATEWAY, PAGE):
+    if not path.exists():
+        raise SystemExit(f"patient assistant privacy gate failed: missing {path.relative_to(ROOT)}")
 
-source = POLICY.read_text(encoding="utf-8")
+policy = POLICY.read_text(encoding="utf-8")
+api = API.read_text(encoding="utf-8")
+ui = UI.read_text(encoding="utf-8")
+gateway = GATEWAY.read_text(encoding="utf-8")
+page = PAGE.read_text(encoding="utf-8")
+
 required = {
     "medical-record request refusal": "medical_record",
     "invoice request refusal": "invoice",
@@ -16,8 +26,28 @@ required = {
     "no patient-record lookup": "patient_record_lookup",
     "no invoice lookup": "invoice_lookup",
 }
-missing = [name for name, marker in required.items() if marker not in source]
+missing = [name for name, marker in required.items() if marker not in policy]
 if missing:
     raise SystemExit("patient assistant privacy gate failed: " + ", ".join(missing))
 
-print(f"Patient assistant private-document boundary: PASS ({len(required)} checks)")
+forbidden_api_refs = (
+    "azaad_patient_appwrite_session",
+    "azaad_admin_appwrite_session",
+    "clinic_patients",
+    "clinic_clinical_visits",
+    "clinic_invoices",
+    "clinic_payments",
+    "scope=patient-portal",
+)
+leaked = [marker for marker in forbidden_api_refs if marker in api]
+if leaked:
+    raise SystemExit("patient assistant API crosses private-data boundary: " + ", ".join(leaked))
+
+if "credentials: 'omit'" not in ui:
+    raise SystemExit("patient assistant browser request must omit patient cookies")
+if "'patient-assistant': '../server/api/platform-patient-assistant.js'" not in gateway:
+    raise SystemExit("patient assistant route is not registered in the canonical API gateway")
+if '/patient-assistant.js' not in page:
+    raise SystemExit("patient portal does not load the assistant UI")
+
+print("Patient assistant privacy contract: PASS (private-data isolation, cookie omission, route and UI wiring)")
