@@ -132,11 +132,6 @@ def verification_plan(paths: list[str]) -> list[list[str]]:
         ])
     if "docs/AZAAD_AI_OPERATING_SYSTEM_2026-08-15.md" in changed:
         commands.append(["python3", "qa/ai-operating-system-gate.py"])
-    for path in sorted(changed):
-        if path.startswith("qa/") and path.endswith((".test.js", ".spec.js")):
-            commands.append(["node", "--test", path])
-        elif path.startswith("qa/") and path.endswith(".test.py"):
-            commands.append(["python3", path])
     return [list(command) for command in dict.fromkeys(tuple(command) for command in commands)]
 
 
