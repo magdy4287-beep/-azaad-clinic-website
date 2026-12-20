@@ -31,4 +31,7 @@ if "required_capability:'ai:global:insights:read'" not in api or "},403)" not in
 if "response.status === 401 || response.status === 403" not in ui or "result?.forbidden" not in ui:
     raise SystemExit("AI Operating Center UI does not hide global capabilities after denial")
 
-if "Read-only advisory — no actions executed" not in ui or "مساعد استشاري للقراءة فقط — لا ينفذ تغييرات" not in ui:\n    raise SystemExit("AI Operating Center must describe advisory cards as read-only, not approval-gated repairs")\n\nprint("AI capability registry gate: PASS (role allowlists, sensitive capability denial, API enforcement, UI visibility)")
+if "Read-only advisory — no actions executed" not in ui or "مساعد استشاري للقراءة فقط — لا ينفذ تغييرات" not in ui:
+    raise SystemExit("AI Operating Center must describe advisory cards as read-only, not approval-gated repairs")
+
+print("AI capability registry gate: PASS (role allowlists, sensitive capability denial, API enforcement, UI visibility)")
