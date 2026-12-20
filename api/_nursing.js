@@ -38,10 +38,10 @@ async function authorize(req) {
   const databaseUrl = String(process.env.DATABASE_URL || '').trim();
   if (!databaseUrl) throw new Error('DATABASE_RUNTIME_NOT_CONFIGURED');
   const sql = neon(databaseUrl);
-  const rows = await sql`select id, auth_user_id, full_name, role, active, account_status from public.clinic_staff where auth_user_id=${user.$id} and active=true limit 1`;
+  const rows = await sql`select id, auth_user_id, full_name, role, active, account_status from public.clinic_staff where auth_user_id=${user.$id} and active=true and account_status='active' limit 1`;
   const staff = rows[0];
   const role = String(staff?.role || '').toUpperCase();
-  if (!staff || staff.account_status === 'disabled' || staff.account_status === 'archived' || !CLINICAL_ROLES.has(role)) return null;
+  if (!staff || staff.account_status !== 'active' || !CLINICAL_ROLES.has(role)) return null;
   return { user, staff, role, sql };
 }
 function canWrite(role) { return WRITE_ROLES.has(role); }

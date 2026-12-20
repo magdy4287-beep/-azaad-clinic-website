@@ -38,7 +38,7 @@ async function authorize(req) {
   const databaseUrl = String(process.env.DATABASE_URL || '').trim();
   if (!databaseUrl) return null;
   const sql = neon(databaseUrl);
-  const rows = await sql`select id,auth_user_id,full_name,username,email,phone,role,active,account_status from public.clinic_staff where auth_user_id=${user.$id} and active=true limit 1`;
+  const rows = await sql`select id,auth_user_id,full_name,username,email,phone,role,active,account_status from public.clinic_staff where auth_user_id=${user.$id} and active=true and account_status='active' limit 1`;
   const staff = rows[0];
   if (!staff) return null;
   const role = String(staff.role || '').toUpperCase().trim();

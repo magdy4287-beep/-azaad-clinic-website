@@ -44,7 +44,7 @@ async function authorize(req) {
   const rows = await sql`
     select id, auth_user_id, full_name, username, email, phone, role, active
     from public.clinic_staff
-    where auth_user_id = ${user.$id} and active = true
+    where auth_user_id = ${user.$id} and active = true and account_status = 'active'
     limit 1
   `;
   const staff = rows[0];

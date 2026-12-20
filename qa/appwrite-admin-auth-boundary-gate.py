@@ -30,6 +30,31 @@ canonical_admin_source_guard = (
 
 gateway_auth_owner_guard = "'admin-auth'" in gateway and "'admin-appointments'" in gateway and "'staff-admin'" in gateway
 
+# Every protected Appwrite -> clinic_staff boundary must enforce the same
+# active-account predicate as /api/admin-auth. Checking only active=true is
+# insufficient because account_status is an independent lifecycle control.
+ACTIVE_ACCOUNT_BOUNDARIES = {
+    "api/_invoices.js": 1,
+    "api/_purchases.js": 1,
+    "api/_patient-financial-summary.js": 1,
+    "api/_nursing.js": 1,
+    "api/_clinical-assessments.js": 2,
+    "server/api/platform-clinical-ai-cockpit.js": 1,
+    "server/api/admissions.js": 1,
+}
+active_account_pattern = re.compile(
+    r"where\s+auth_user_id\s*=\s*\$\{user\.\$id\}\s+and\s+active\s*=\s*true\s+and\s+account_status\s*=\s*'active'",
+    re.I,
+)
+active_account_checks = []
+for source_path, expected_count in ACTIVE_ACCOUNT_BOUNDARIES.items():
+    source = (root / source_path).read_text(encoding="utf-8")
+    actual_count = len(active_account_pattern.findall(source))
+    active_account_checks.append((
+        f"{source_path} enforces active account_status on every Appwrite staff lookup",
+        actual_count == expected_count,
+    ))
+
 checks = [
     ('Appwrite Admin auth endpoint exists', 'account/sessions/email' in auth),
     ('Appwrite session is HttpOnly', 'HttpOnly' in auth),
@@ -53,6 +78,8 @@ checks = [
     ('Final canonical Admin artifact strips browser access-token requirements', '!result?.session?.access_token' in final_restore and 'cookie-only' in final_restore),
     ('Appwrite API key is not embedded in frontend transform', 'APPWRITE_API_KEY' not in transform),
 ]
+
+checks.extend(active_account_checks)
 
 failed = False
 for name, ok in checks:
