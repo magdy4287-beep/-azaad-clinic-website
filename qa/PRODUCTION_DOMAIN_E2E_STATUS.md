@@ -78,10 +78,10 @@ Each domain must prove, where applicable:
 
 ## Next gate
 
-1. Reconcile issue #89's 20-domain acceptance target with the 19 Admin panels and 28 hospital-level domains in the master map.
-2. Configure repository Actions secrets `AZAAD_E2E_ADMIN_USERNAME` and `AZAAD_E2E_ADMIN_PASSWORD` for a dedicated least-privilege OWNER/ADMIN/MANAGER test identity; never commit credentials.
-3. Run the 19-panel privileged read-only matrix against the exact production artifact.
-4. Map each panel to its real API/data boundary and add fixture-backed permitted CRUD tests only where isolated test fixtures and audit evidence exist.
-5. Keep production read checks separate from fixture-backed mutations and record exact-SHA evidence per domain.
+1. Build the source-backed 19-panel ownership map: runtime owner, API/resource, Neon data owner, server-side role policy, audit contract, and current evidence.
+2. Add authenticated read assertions and unauthenticated/wrong-role denial checks for each panel with a real API boundary.
+3. Resolve Finance, Marketing and Security panel ownership before wiring their placeholders; reuse existing canonical owners and avoid duplicate runtimes.
+4. Add CRUD only where isolated E2E fixtures exist and the audit trail can be verified. Do not mutate real production records.
+5. Run the expanded matrix against the exact candidate SHA and record the workflow/job evidence per panel.
 
 A green navigation test, registry entry, skipped test, or successful deployment is not proof of full-domain CRUD. Missing evidence remains **NOT PROVEN**.
