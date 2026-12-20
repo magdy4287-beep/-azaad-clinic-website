@@ -49,6 +49,7 @@ checks={
  "holiday cancellation retains row rather than hard delete": "CANCEL_HOLIDAY" in api and "closed=false" in api and "delete from public.clinic_holidays" not in api.lower(),
  "clinic hours support audited weekday upsert": "SAVE_HOURS" in api and "CLINIC_WORKING_HOURS_SAVED" in api,
  "clinic settings have privileged read and audited safe-field update": "if(table==='settings')" in api and "SAVE_SETTINGS" in api and "CLINIC_SETTINGS_UPDATED" in api,
+ "appointment duration remains owned by doctor weekly schedules": "slot_minutes=coalesce(${fields.slot_minutes},slot_minutes)" in api and "Appointment duration is managed per doctor in Weekly Schedules." in management and "['slot_minutes'" not in management,
  "structured bank account fields are excluded from settings read and write": "bank_name" not in api[api.index("if(table==='settings')"):api.index("if(table==='waiting')")] and "bank_account_number" not in api[api.index("if(action==='SAVE_SETTINGS')"):api.index("if(action==='BOOK')" )],
  "payment instructions are redacted from settings audit snapshots": "to_jsonb(before)-'payment_instructions_ar'-'payment_instructions_en'" in api and "to_jsonb(saved)-'payment_instructions_ar'-'payment_instructions_en'" in api,
  "scheduling management uses same-origin Appwrite cookie API": "credentials:'include'" in management and "/api/admin-appointments?resource=scheduling" in management,
