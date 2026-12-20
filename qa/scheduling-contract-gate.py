@@ -22,6 +22,10 @@ checks={
  "doctor waiting list is server-scoped": "preferred_doctor_id=${doctorScope}::uuid" in api and "any(alternative_doctor_ids)" in api,
  "doctor patient search is denied server-side": "if(identity.role==='DOCTOR')return json(res,{error:'forbidden'},403)" in api,
  "doctor write actions remain denied": "['OWNER','ADMIN','MANAGER','SECRETARY','RECEPTION'].includes(identity.role)" in api,
+ "waiting list reads use real database statuses": "status in ('pending','contacted')" in api,
+ "waiting list creation uses allowed status": "'pending',${Number(pos[0].position)},'admin',now()" in api,
+ "waiting conversion uses allowed status and booking link": "status='converted',converted_booking_id=${b[0].id}" in api,
+ "waiting assignment UI supplies doctor date and time": "data-wdate=" in schedule and "data-wtime=" in schedule and "data-wdoctor=" in schedule,
 }
 for n,ok in checks.items(): print(("PASS" if ok else "FAIL")+": "+n)
 bad=[n for n,ok in checks.items() if not ok]
