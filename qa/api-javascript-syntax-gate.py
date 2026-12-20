@@ -3,9 +3,9 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 API = ROOT / "api"
-files = sorted(API.glob("*.js"))
+files = sorted(API.glob("*.js")) + [ROOT / "admin-scheduling-management.js"]
 if not files:
-    raise SystemExit("No api/*.js runtime files found")
+    raise SystemExit("No JavaScript runtime files found")
 
 failed = []
 for path in files:
@@ -19,4 +19,4 @@ if failed:
         print(f"- {path}: {detail}")
     raise SystemExit(1)
 
-print(f"[AZAAD API JavaScript syntax gate] PASS: {len(files)} API runtime files parsed successfully")
+print(f"[AZAAD JavaScript runtime syntax gate] PASS: {len(files)} API/admin runtime files parsed successfully")
