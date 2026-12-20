@@ -22,6 +22,7 @@ ui = UI.read_text(encoding="utf-8")
 gateway = GATEWAY.read_text(encoding="utf-8")
 page = PAGE.read_text(encoding="utf-8")
 public_context = PUBLIC_CONTEXT.read_text(encoding="utf-8")
+public_answer = PUBLIC_ANSWER.read_text(encoding="utf-8")
 public_scheduling = PUBLIC_SCHEDULING.read_text(encoding="utf-8")
 
 required = {
@@ -85,6 +86,10 @@ forbidden_schedule_refs = (
 leaked_schedule = [marker for marker in forbidden_schedule_refs if marker in public_scheduling]
 if leaked_schedule:
     raise SystemExit("public availability query crosses patient-data boundary: " + ", ".join(leaked_schedule))
+
+for forbidden in ("fetch(", "GEMINI_API_KEY", "generativelanguage.googleapis.com", "clinic_patients", "clinic_invoices", "clinic_payments", "patient_id", "invoice_id"):
+    if forbidden in public_answer:
+        raise SystemExit("patient assistant public answer must remain deterministic and public-only: " + forbidden)
 
 if "credentials: 'omit'" not in ui:
     raise SystemExit("patient assistant browser request must omit patient cookies")
