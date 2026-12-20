@@ -111,6 +111,25 @@ jobs:
             exit 1
           fi
 
+          # A push that changes QA/workflow code must be certified by a successful
+          # Production Browser E2E run on this exact SHA. The push and E2E workflows
+          # start independently, so wait for the canonical run rather than incorrectly
+          # requiring a certified ancestor or accepting a green policy-only check.
+          if [[ "$EVENT_NAME" == 'push' && "$evidence_only_change" -eq 0 ]]; then
+            for attempt in {1..30}; do
+              runs="$(gh api --paginate "/repos/$REPO/actions/workflows/azaad-browser-e2e.yml/runs?head_sha=$SHA&per_page=100")"
+              if printf '%s' "$runs" | jq -e '.workflow_runs[] | select(.head_sha == "'"$SHA"'" and .conclusion == "success")' >/dev/null; then
+                echo "Exact-SHA push Production Browser E2E certification: PASS ($SHA)"; exit 0
+              fi
+              if printf '%s' "$runs" | jq -e '.workflow_runs[] | select(.head_sha == "'"$SHA"'" and (.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out"))' >/dev/null; then
+                echo "Production Browser E2E failed/cancelled for exact push commit $SHA"; exit 1
+              fi
+              echo "Waiting for exact-SHA push Production Browser E2E evidence ($attempt/30): $SHA"; sleep 20
+            done
+            echo "Timed out waiting for exact-SHA Production Browser E2E evidence for push commit $SHA"
+            echo "Certification refuses to bypass or substitute another commit."; exit 1
+          fi
+
           if [[ "$EVENT_NAME" == 'pull_request' ]]; then
             for attempt in {1..30}; do
               runs="$(gh api --paginate "/repos/$REPO/actions/workflows/azaad-browser-e2e.yml/runs?head_sha=$SHA&per_page=100")"
