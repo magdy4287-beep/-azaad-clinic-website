@@ -24,9 +24,11 @@ checks = {
     "RLS grants marketing work to OWNER ADMIN MANAGER MARKETING": "upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING')" in migration,
     "RLS restricts central channel writes to OWNER ADMIN": "upper(s.role) IN ('OWNER', 'ADMIN')" in migration,
     "role permissions reserve social media and approval for management": "WHEN action_key = 'social_media'" in migration,
-    "role contract is documented": (ROOT / 'docs/AZAAD_MARKETING_RBAC_CONTRACT.md').is_file(),\n    "marketing studio consumes server capabilities": "get('capabilities')" in studio and "state.capabilities.channels" in studio,
+    "role contract is documented": (ROOT / 'docs/AZAAD_MARKETING_RBAC_CONTRACT.md').is_file(),
+    "marketing studio consumes server capabilities": "get('capabilities')" in studio and "state.capabilities.channels" in studio,
     "marketing studio hides channel management without capability": "canManage?'<div class=\"m4-actions\"" in studio,
-    "management approval remains separate from marketing publishing": "WHEN action_key IN ('content_approve', 'content_publish')" in migration and "THEN role IN ('OWNER', 'ADMIN', 'MANAGER')" in migration,\n    "marketing role receives only the Posts workspace": "MARKETING:['posts']" in roles,
+    "management approval remains separate from marketing publishing": "WHEN action_key IN ('content_approve', 'content_publish')" in migration and "THEN role IN ('OWNER', 'ADMIN', 'MANAGER')" in migration,
+    "marketing role receives only the Posts workspace": "MARKETING:['posts']" in roles,
     "marketing role does not see global admin KPIs": "stats.hidden = marketingOnly" in roles,
 }
 
