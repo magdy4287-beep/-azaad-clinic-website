@@ -104,7 +104,7 @@ test('privileged Admin identity can activate and render every current Admin navi
     await expect(section, `${domain.name} panel must activate`).toHaveClass(/active/, { timeout: 5000 });
     const content = await section.evaluate(node => ({
       bytes: node.innerHTML.length,
-      text: (node.textContent || '').replace(/\\s+/g, ' ').trim()
+      text: (node.textContent || '').replace(/\s+/g, ' ').trim()
     }));
     expect(content.bytes, `${domain.name} panel must render substantive content`).toBeGreaterThan(80);
     expect(content.text.length, `${domain.name} panel must not be an empty shell`).toBeGreaterThan(0);
