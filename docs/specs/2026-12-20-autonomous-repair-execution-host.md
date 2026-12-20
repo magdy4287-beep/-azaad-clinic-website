@@ -39,7 +39,7 @@ The initial patch allowlist is deliberately narrow:
 - server/ai/patient-assistant-public-answer.js
 - ai-operating-center.js
 - selected Markdown documentation
-- new QA test files only
+- no QA files; the agent cannot add or modify tests/gates
 
 The agent cannot edit existing QA tests or gates, authentication, RBAC/capability policy, patient-assistant private-data policy/API, migrations, production data, secrets, or workflow permissions.
 
