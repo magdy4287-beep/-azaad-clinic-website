@@ -19,7 +19,7 @@ checks = {
     "lead follow-up and analytics endpoints exist": "type === 'leads'" in api and "type === 'analytics'" in api and "updateLead" in api,
     "marketing cannot access global system settings through this API": "clinic_system_settings" not in api and "system_settings" not in api,
     "database archive metadata is additive": "ADD COLUMN IF NOT EXISTS archived_at" in migration and "ADD COLUMN IF NOT EXISTS archived_by" in migration,
-    "database prevents deletion of channels with historical links": "MARKETING_CHANNEL_HAS_HISTORY" in migration and "clinic_marketing_channels_history_guard" in migration,
+    "database prevents direct deletion of marketing work history": "AS RESTRICTIVE FOR DELETE TO authenticated USING (false)" in migration and "clinic_marketing_leads_marketing_no_delete" in migration,\n    "database prevents deletion of channels with historical links": "MARKETING_CHANNEL_HAS_HISTORY" in migration and "clinic_marketing_channels_history_guard" in migration,
     "RLS separates central channel read from mutation": all(x in migration for x in ("clinic_marketing_channels_select", "clinic_marketing_channels_insert", "clinic_marketing_channels_update", "clinic_marketing_channels_delete")),
     "RLS grants marketing work to OWNER ADMIN MANAGER MARKETING": "upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING')" in migration,
     "RLS restricts central channel writes to OWNER ADMIN": "upper(s.role) IN ('OWNER', 'ADMIN')" in migration,
