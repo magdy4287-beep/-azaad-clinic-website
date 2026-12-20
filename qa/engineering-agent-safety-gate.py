@@ -17,6 +17,7 @@ FILES = {
     "runner": ROOT / "scripts/engineering-agent/runner.py",
     "repair_workflow": ROOT / ".github/workflows/azaad-autonomous-repair.yml",
     "workflow_registry": ROOT / "docs/AZAAD_WORKFLOW_OWNERSHIP_REGISTRY.md",
+    "execution_host_spec": ROOT / "docs/specs/2026-12-20-autonomous-repair-execution-host.md",
 }
 for name, path in FILES.items():
     if not path.exists():
@@ -34,6 +35,7 @@ gemini_repair = FILES["gemini_repair"].read_text(encoding="utf-8")
 runner = FILES["runner"].read_text(encoding="utf-8")
 repair_workflow = FILES["repair_workflow"].read_text(encoding="utf-8")
 workflow_registry = FILES["workflow_registry"].read_text(encoding="utf-8")
+execution_host_spec = FILES["execution_host_spec"].read_text(encoding="utf-8")
 
 checks = {
     "bounded three-strategy retry": "DEFAULT_MAX_ATTEMPTS = 3" in retry,
@@ -63,6 +65,8 @@ checks = {
     "workflow is main-only and permission-scoped": "workflow_run:" in repair_workflow and "branches: [main]" in repair_workflow and "actions: read" in repair_workflow and "contents: write" in repair_workflow and "pull-requests: write" in repair_workflow,
     "workflow has no production credentials": all(name not in repair_workflow for name in ("DATABASE_URL", "NEON_API_KEY", "APPWRITE_API_KEY", "VERCEL_TOKEN")),
     "executor is registered in canonical workflow inventory": "`azaad-autonomous-repair.yml`" in workflow_registry,
+    "execution host documents no approval wait": "does not request a reviewer" in execution_host_spec and "auto-merge" in execution_host_spec,
+    "execution host documents no production database access": "No database or Vercel secrets" in execution_host_spec and "Production deployment remains separate" in execution_host_spec,
 }
 missing = [name for name, passed in checks.items() if not passed]
 if missing:
