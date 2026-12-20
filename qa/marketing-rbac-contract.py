@@ -21,7 +21,7 @@ checks = {
     "database archive metadata is additive": "ADD COLUMN IF NOT EXISTS archived_at" in migration and "ADD COLUMN IF NOT EXISTS archived_by" in migration,
     "database prevents deletion of channels with historical links": "MARKETING_CHANNEL_HAS_HISTORY" in migration and "clinic_marketing_channels_history_guard" in migration,
     "RLS separates central channel read from mutation": all(x in migration for x in ("clinic_marketing_channels_select", "clinic_marketing_channels_insert", "clinic_marketing_channels_update", "clinic_marketing_channels_delete")),
-    "RLS grants marketing work only to OWNER ADMIN MARKETING": "upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING')" in migration,
+    "RLS grants marketing work to OWNER ADMIN MANAGER MARKETING": "upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING')" in migration,
     "RLS restricts central channel writes to OWNER ADMIN": "upper(s.role) IN ('OWNER', 'ADMIN')" in migration,
     "role permissions reserve social media and approval for management": "WHEN action_key = 'social_media'" in migration,
     "role contract is documented": (ROOT / 'docs/AZAAD_MARKETING_RBAC_CONTRACT.md').is_file(),\n    "marketing studio consumes server capabilities": "get('capabilities')" in studio and "state.capabilities.channels" in studio,
