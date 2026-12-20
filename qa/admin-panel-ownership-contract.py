@@ -14,13 +14,13 @@ EXPECTED = {
     "bookings": ["patient-financial-summary.js"],
     "doctors": ["doctors-center-v2.js"],
     "services": ["services-center-v2.js"],
-    "schedules": ["scheduling-v2.js"],
+    "schedules": ["scheduling-v2.js", "admin-scheduling-management.js"],
     "posts": ["marketing-studio-v4.js"],
     "staff": ["staff-management.js"],
     "calendar": ["admin-calendar-center.js"],
-    "holidays": ["admin-enhancements-v1.js"],
-    "hours": ["admin-enhancements-v1.js"],
-    "settings": ["admin-enhancements-v1.js"],
+    "holidays": ["admin-scheduling-management.js"],
+    "hours": ["admin-scheduling-management.js"],
+    "settings": ["admin-scheduling-management.js"],
     "account": ["admin-enhancements-v1.js"],
 }
 
