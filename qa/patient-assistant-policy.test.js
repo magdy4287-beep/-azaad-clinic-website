@@ -41,7 +41,7 @@ test('empty requests are rejected without any data lookup', () => {
 });
 
 test('clinical diagnosis and medication requests are refused without patient lookup', () => {
-  for (const message of ['Can you diagnose my symptoms?', 'ما تشخيص حالتي؟', 'ما الجرعة المناسبة؟']) {
+  for (const message of ['Can you diagnose my symptoms?', 'ما تشخيص حالتي؟', 'ما الجرعة المناسبة؟', 'I have chest pain', 'عندي صداع شديد']) {
     const result = classifyPatientAssistantRequest(message);
     assert.equal(result.allowed, false);
     assert.equal(result.reason, 'clinical_advice');
