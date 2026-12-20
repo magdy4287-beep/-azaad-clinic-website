@@ -85,3 +85,9 @@ test('does not query slots when a doctor and service are mentioned without an ap
   const result = extractAvailabilityRequest('معلومات عن د. أحمد علي كشف باطنة يوم 2026-12-22', context);
   assert.equal(result, null);
 });
+
+test('asks for a date when a doctor appointment is requested without one', () => {
+  const result = buildPublicAnswer({ message: 'مواعيد د. أحمد علي', locale: 'ar', context });
+  assert.equal(result.category, 'availability');
+  assert.match(result.message, /YYYY-MM-DD/);
+});
