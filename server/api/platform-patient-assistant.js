@@ -64,7 +64,6 @@ export function createPatientAssistantHandler({
       }
 
       if (availabilityRequest.date < getToday()) {
-        const answer = buildPublicAnswer({ message: 'appointment availability', locale, context });
         return json(res, { provider: 'local-public-context', allowed: true, scope: 'public_clinic_information_only', category: 'availability', message: locale === 'en' ? 'Please provide a future date in YYYY-MM-DD format.' : 'يرجى إدخال تاريخ مستقبلي بصيغة YYYY-MM-DD.' });
       }
 
