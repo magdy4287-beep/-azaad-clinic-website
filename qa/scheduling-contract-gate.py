@@ -38,6 +38,8 @@ checks={
  "manager scope is server-derived from department and branch": "department,branch_id from public.clinic_staff" in api and "managerDepartment" in api and "managerBranchId" in api,
  "unassigned managers fail closed": "manager_scope_required" in api,
  "manager doctor scope filters active doctor staff by both dimensions": "s.branch_id=${managerBranchId}::uuid" in api and "lower(btrim(s.department))=lower(btrim(${managerDepartment}))" in api,
+ "manager booking reads stay within branch and department": "b.doctor_id in (select s.doctor_id" in api and "managerDepartment" in api and "managerBranchId" in api,
+ "manager waiting list reads stay within branch and department": "alternative_doctor_ids && array(select s.doctor_id" in api,
  "manager cannot create clinic-wide holidays": "manager_cannot_create_clinic_wide_holiday" in api,
  "global clinic hours and settings are owner/admin only": "SAVE_HOURS" in api and "SAVE_SETTINGS" in api and "OWNER','ADMIN" in api,
  "management runtime is lazily registered": "admin-scheduling-management.js" in lazy,
