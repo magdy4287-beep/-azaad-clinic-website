@@ -22,7 +22,7 @@ rollback = FILES["rollback"].read_text(encoding="utf-8")
 checks = {
     "bounded three-strategy retry": "DEFAULT_MAX_ATTEMPTS = 3" in retry,
     "30-minute retry budget": "30 * 60" in retry,
-    "no human approval wait": "human_approval_required" in retry and "human_approval_required": False" in retry,
+    "no human approval wait": '"human_approval_required": False' in retry,
     "production data mutation blocked": "patient_data_mutation" in repair and "production_data_mutation" in repair,
     "credentials and secrets blocked": "credential_change" in repair and "secret_rotation" in repair,
     "safe stop instead of approval": "preserve_evidence_and_report" in repair,
