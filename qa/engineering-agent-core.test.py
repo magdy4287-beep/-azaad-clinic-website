@@ -10,6 +10,8 @@ from retry_policy import choose_next_attempt
 from repair_policy import evaluate_repair
 from verification import validate_command
 from rollback_policy import evaluate_rollback
+from diagnostics import classify_failure
+from report import build_report
 
 
 class IncidentFingerprintTests(unittest.TestCase):
@@ -112,6 +114,28 @@ class RollbackPolicyTests(unittest.TestCase):
         })
         self.assertEqual(result["action"], "stop_and_preserve_production_data")
 
+
+
+class DiagnosticsAndReportTests(unittest.TestCase):
+    def test_classifies_only_from_structured_failure_metadata(self):
+        result = classify_failure({"error_type": "ModuleNotFoundError", "failure_code": "dependency_missing"})
+        self.assertEqual(result["root_cause_code"], "dependency_failure")
+        self.assertEqual(result["confidence"], "high")
+
+    def test_report_excludes_raw_hypotheses_and_personal_data(self):
+        report = build_report(
+            {"fingerprint": "a" * 64, "source": "github-actions", "workflow": "ai-gate", "test": "qa/example.test.js"},
+            {"root_cause_code": "contract_regression"},
+            [{"strategy": "minimal_patch", "outcome": "failed", "hypothesis": "patient Jane Doe user@example.com"}],
+            [{"check": "node-tests", "passed": True}],
+            {"action": "rollback_isolated_change"},
+            "fixed_and_verified",
+        )
+        serialized = str(report)
+        self.assertNotIn("Jane Doe", serialized)
+        self.assertNotIn("user@example.com", serialized)
+        self.assertFalse(report["human_approval_required"])
+        self.assertEqual(report["final_status"], "fixed_and_verified")
 
 if __name__ == "__main__":
     unittest.main()
