@@ -3,6 +3,14 @@
 ## Current exact-SHA checkpoint
 
 - Canonical branch: `main`
+- Latest merged main SHA: `7596150e6e4f292701fd3d03ac8284b42fea3c01` (PR #153).
+- Production Browser E2E run #2634: **20 passed, 0 failed** against the exact production artifact for that SHA.
+- The privileged Admin matrix step was reached but emitted **NOT PROVEN** because `AZAAD_E2E_ADMIN_USERNAME` and `AZAAD_E2E_ADMIN_PASSWORD` resolved to empty values; the 19-panel privileged matrix did not run.
+- The Production Certification Gate run for this push failed because its push-event branch treated QA/workflow-only changes as runtime-affecting despite successful exact-SHA Browser E2E evidence. A follow-up gate correction is being reviewed separately.
+- Production artifact SHA verification: **PASS** for `7596150e6e4f292701fd3d03ac8284b42fea3c01`.
+
+
+- Canonical branch: `main`
 - Latest mainline documentation SHA: `b901154544b054c3b88bf21424fc991555b960af` (PR #152).
 - Last verified production application artifact before this test PR: `6117c80157419b60b593cadada3690376cba6efd`.
 - PR #149: merged.
