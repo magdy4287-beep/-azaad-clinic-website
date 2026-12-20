@@ -12,7 +12,7 @@ checks = {
     "only OWNER and ADMIN can manage central channels": "new Set(['OWNER', 'ADMIN'])" in api and "requireChannelManager(auth)" in api,
     "channel delete is OWNER-only": "auth.role !== 'OWNER'" in api and "owner_only_channel_delete" in api,
     "linked channels cannot be permanently deleted": "clinic_marketing_campaign_channels where channel_id" in api and "clinic_marketing_publications where channel_id" in api,
-    "marketing can only select active channels": "upper(s.role) = 'MARKETING' AND active = true AND archived_at IS NULL" in migration,
+    "marketing can only select active channels": "upper(s.role) IN ('MANAGER', 'MARKETING') AND active = true AND archived_at IS NULL" in migration,
     "API supports channel archive lifecycle": all(x in api for x in ("archive_channel", "restore_channel", "set_channel_status", "update_channel", "add_channel")),
     "API validates active channels before campaign/post use": "assertActiveChannels(sql, ids)" in api and "channel_inactive_or_unavailable" in api,
     "campaign and post writes are supported": all(x in api for x in ("create_campaign", "update_campaign", "create_post", "update_post", "schedule_post")),
@@ -23,10 +23,10 @@ checks = {
     "RLS separates central channel read from mutation": all(x in migration for x in ("clinic_marketing_channels_select", "clinic_marketing_channels_insert", "clinic_marketing_channels_update", "clinic_marketing_channels_delete")),
     "RLS grants marketing work only to OWNER ADMIN MARKETING": "upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING')" in migration,
     "RLS restricts central channel writes to OWNER ADMIN": "upper(s.role) IN ('OWNER', 'ADMIN')" in migration,
-    "role permissions reserve social media and approval for management": "WHEN action_key IN ('social_media', 'content_approve', 'content_publish')" in migration,
-    "marketing studio consumes server capabilities": "get('capabilities')" in studio and "state.capabilities.channels" in studio,
+    "role permissions reserve social media and approval for management": "WHEN action_key = 'social_media'" in migration,
+    "role contract is documented": (ROOT / 'docs/AZAAD_MARKETING_RBAC_CONTRACT.md').is_file(),\n    "marketing studio consumes server capabilities": "get('capabilities')" in studio and "state.capabilities.channels" in studio,
     "marketing studio hides channel management without capability": "canManage?'<div class=\"m4-actions\"" in studio,
-    "marketing role receives only the Posts workspace": "MARKETING:['posts']" in roles,
+    "management approval remains separate from marketing publishing": "WHEN action_key IN ('content_approve', 'content_publish')" in migration and "THEN role IN ('OWNER', 'ADMIN', 'MANAGER')" in migration,\n    "marketing role receives only the Posts workspace": "MARKETING:['posts']" in roles,
     "marketing role does not see global admin KPIs": "stats.hidden = marketingOnly" in roles,
 }
 
