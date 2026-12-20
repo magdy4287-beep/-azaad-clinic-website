@@ -1,7 +1,7 @@
 # AZAAD — Autonomous Engineering & Self-Healing Engine
 
 **Design specification — 20 December 2026**  
-**Status:** Approved for specification review; implementation not yet authorized.
+**Status:** Approved for implementation under the no-human-approval repair amendment in `docs/specs/2026-12-20-autonomous-repair-no-human-approval-policy.md`. The amendment controls any conflicting approval-wait language below.
 
 ## 1. Purpose
 
@@ -9,7 +9,7 @@ Build a governed AI engineering system for AZAAD that detects software defects, 
 
 The system should reduce routine developer intervention without compromising patient privacy, clinical safety, authorization boundaries, production stability, or data integrity.
 
-This specification defines intended behavior and safety boundaries. It does not authorize implementation, production changes, database migrations, releases, or credential changes.
+This specification defines intended behavior and safety boundaries. The user has authorized implementation of bounded software-repair capabilities. Production data mutations, credential changes, and irreversible operations remain outside autonomous execution scope.
 
 ## 2. Guiding principles
 
@@ -18,7 +18,7 @@ This specification defines intended behavior and safety boundaries. It does not 
 3. **Retry intelligently:** a failed strategy must lead to a changed diagnosis, hypothesis, or repair approach—not blind repetition.
 4. **Verify before claiming success:** completion requires relevant checks to pass and regressions to be ruled out.
 5. **Fail closed:** uncertainty about permissions, privacy, clinical risk, or data integrity stops the action and escalates.
-6. **Human authority remains explicit:** high-impact actions require the appropriate approval.
+6. **No approval wait for eligible code repairs:** routine software fixes proceed through isolated changes and automated gates without a named human reviewer. Clinical, financial, publishing, and other business actions retain their existing approval rules.
 7. **Provider independence:** Gemini is optional; deterministic local rules and safe degraded behavior remain available.
 
 ## 3. Product capabilities and boundaries
@@ -91,7 +91,7 @@ Every repair cycle follows these stages:
 7. **Verify:** run targeted tests first, then relevant regression, security, contract, and build checks.
 8. **Evaluate:** compare results against baseline and check for regressions, flaky tests, and unintended side effects.
 9. **Retry or escalate:** if unsuccessful, record why and choose a materially different strategy within the retry budget.
-10. **Review and release:** open a PR with evidence and request required reviewers. Merge/release only under repository policy and explicit authorization.
+10. **Automated release:** merge eligible code repairs when all required automated gates pass and repository policy permits it. Do not request or wait for a named reviewer. Never bypass branch protection or required checks.
 11. **Report:** publish diagnosis, evidence, changes, attempts, test results, remaining risks, and final status.
 
 A cycle succeeds only when the original defect is addressed and required verification passes. A green unrelated test suite is not proof that the defect is fixed.
@@ -101,7 +101,7 @@ A cycle succeeds only when the original defect is addressed and required verific
 Initial defaults, to be tuned from observed repository performance:
 
 - Maximum **3 materially different repair strategies** per incident cycle.
-- Maximum **30 minutes active execution time** per cycle, excluding human approval wait time.
+- Maximum **30 minutes active execution time** per cycle; routine code repairs do not have a human approval-wait stage.
 - One fresh diagnostic pass after the strategy budget is exhausted; do not restart the same loop automatically.
 - Never retry an identical strategy unless new evidence changes the root-cause hypothesis or repair preconditions.
 - Record every attempt: hypothesis, files changed, commands/checks run, outputs, failure reason, and decision.
@@ -145,17 +145,17 @@ Examples: formatting, lint, syntax, type, and documentation corrections; focused
 
 Conditions: isolated branch, bounded permissions, no sensitive data access, no production mutation, and successful verification.
 
-### Level 2 — isolated implementation with mandatory human review
+### Level 2 — isolated implementation with automated verification and no human approval wait
 
 Examples: authentication and authorization behavior; RBAC, RLS, API security, privacy boundaries, security-sensitive dependencies; broad architectural changes or changes affecting multiple roles; integrations, external publishing, or behavior with financial/clinical implications.
 
-The agent may prepare a branch and PR, but a qualified human reviewer must approve before merge or release.
+The agent may prepare, verify, merge, and release an eligible code repair without waiting for a human reviewer, provided all required automated checks pass and repository policy permits it. If the safety conditions cannot be proven, the agent must fail safe and report; it must not request approval to bypass the checks.
 
-### Level 3 — explicit prior human approval required
+### Level 3 — outside autonomous execution scope; stop rather than ask
 
 Examples: production database migrations or schema/policy changes; deleting or modifying patient, financial, audit, or historical data; changing grants, credentials, secrets, or production security policies; irreversible operations; production releases designated sensitive; actions with material clinical/financial impact.
 
-No blanket authorization is permanent approval for every future high-impact operation. Approval must be specific to the proposed action and its understood impact.
+The autonomous repair agent does not request human approval as a way to continue this loop. It stops the unsafe operation, preserves evidence, applies a safe code-level mitigation if possible, and reports the blocker. Existing business-workflow approvals (for example refunds, clinical decisions, and publication) remain separate and unchanged.
 
 ## 8. AZAAD architecture and integration
 
@@ -217,7 +217,7 @@ Before implementation, map existing modules and contracts, identify reusable inf
 
 ### Release gates
 
-No production rollout until required automated gates, security/privacy tests, relevant human reviews, environment/secret checks, and rollback/incident-response procedures are verified. The production rollout plan must be explicitly approved.
+No eligible code repair is merged until required automated gates, security/privacy tests, environment checks, and rollback/incident-response procedures are verified. No named human review is required for an eligible code repair. Production data mutations, credential changes, and irreversible operations remain blocked from autonomous execution. Separate clinical/financial/business approvals continue to apply to those business actions.
 
 ## 11. Operational reporting
 
@@ -258,10 +258,11 @@ This is an outline, not permission to start implementation. A detailed implement
 - Patient-facing assistant is restricted to general public clinic information and approved availability data.
 - No patient records or PHI are sent to Gemini or exposed to the patient assistant.
 - Administrative tools are capability- and role-gated server-side.
-- Engineering repairs are isolated, bounded, auditable, and verified.
+- Engineering repairs are isolated, bounded, auditable, and verified without a human approval wait.
 - Retries must be meaningfully different, not blind repetition.
-- Sensitive operations require specific human approval.
-- main and production remain protected by existing review and release policies.
+- Production data mutation, credential/secret changes, and irreversible operations fail safe and are reported, not submitted for approval.
+- Clinical/financial/business actions retain their existing authorization and approval policies.
+- main and production remain protected by automated checks and repository release policies.
 
 ## 14. Core operating rule
 
