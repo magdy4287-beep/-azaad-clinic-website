@@ -56,7 +56,10 @@ def build_repair_plan(event: dict, jobs_payload: list[dict], repository: str) ->
     context = select_context_files(trusted["workflow"], failed_steps)
     if not context["files"]:
         return {"status": "blocked", "reason": context["reason"], "trusted": trusted}
-    primary = jobs_payload[0] if jobs_payload else {}
+    primary = next(
+        (item for item in jobs_payload if select_context_files(trusted["workflow"], [item.get("step", "")])["files"]),
+        jobs_payload[0] if jobs_payload else {},
+    )
     incident = build_fingerprint({
         "source": "github-actions",
         "workflow": trusted["workflow"],
