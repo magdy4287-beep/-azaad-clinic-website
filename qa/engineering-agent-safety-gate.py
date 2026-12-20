@@ -11,6 +11,7 @@ FILES = {
     "rollback": ROOT / "scripts/engineering-agent/rollback_policy.py",
     "diagnostics": ROOT / "scripts/engineering-agent/diagnostics.py",
     "report": ROOT / "scripts/engineering-agent/report.py",
+    "patch_policy": ROOT / "scripts/engineering-agent/patch_policy.py",
 }
 for name, path in FILES.items():
     if not path.exists():
@@ -22,6 +23,7 @@ verification = FILES["verification"].read_text(encoding="utf-8")
 rollback = FILES["rollback"].read_text(encoding="utf-8")
 diagnostics = FILES["diagnostics"].read_text(encoding="utf-8")
 report = FILES["report"].read_text(encoding="utf-8")
+patch_policy = FILES["patch_policy"].read_text(encoding="utf-8")
 
 checks = {
     "bounded three-strategy retry": "DEFAULT_MAX_ATTEMPTS = 3" in retry,
@@ -35,6 +37,9 @@ checks = {
     "production data never auto-rewritten": "stop_and_preserve_production_data" in rollback,
     "root cause uses structured evidence": "failure_code" in diagnostics and "error_message" not in diagnostics,
     "report excludes free-form hypothesis": "hypothesis" not in report and "human_approval_required" in report,
+    "strict patch size and file budgets": "MAX_PATCH_BYTES = 64 * 1024" in patch_policy and "MAX_FILES = 5" in patch_policy,
+    "sensitive path and data markers denied": "path_outside_repair_allowlist" in patch_policy and "private_patient_or_billing_data_marker" in patch_policy,
+    "patch deletion and secret rejection": "deletion_not_allowed" in patch_policy and "secret_material_detected" in patch_policy,
 }
 missing = [name for name, passed in checks.items() if not passed]
 if missing:
