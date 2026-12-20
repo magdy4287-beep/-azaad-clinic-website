@@ -13,6 +13,7 @@ FILES = {
     "report": ROOT / "scripts/engineering-agent/report.py",
     "patch_policy": ROOT / "scripts/engineering-agent/patch_policy.py",
     "event_policy": ROOT / "scripts/engineering-agent/event_policy.py",
+    "gemini_repair": ROOT / "scripts/engineering-agent/gemini_repair.py",
 }
 for name, path in FILES.items():
     if not path.exists():
@@ -26,6 +27,7 @@ diagnostics = FILES["diagnostics"].read_text(encoding="utf-8")
 report = FILES["report"].read_text(encoding="utf-8")
 patch_policy = FILES["patch_policy"].read_text(encoding="utf-8")
 event_policy = FILES["event_policy"].read_text(encoding="utf-8")
+gemini_repair = FILES["gemini_repair"].read_text(encoding="utf-8")
 
 checks = {
     "bounded three-strategy retry": "DEFAULT_MAX_ATTEMPTS = 3" in retry,
@@ -44,6 +46,10 @@ checks = {
     "patch deletion and secret rejection": "deletion_not_allowed" in patch_policy and "secret_material_detected" in patch_policy,
     "existing QA gates cannot be edited": "only_new_test_files_may_be_added" in patch_policy,
     "trusted main-only workflow intake": 'workflow.get("head_branch") != "main"' in event_policy and 'workflow.get("event") != "push"' in event_policy,
+    "repair provider requires verified free tier": "GEMINI_FREE_TIER_CONFIRMED" in gemini_repair and "GEMINI_BILLING_DISABLED" in gemini_repair and "GEMINI_AI_ENABLED" in gemini_repair,
+    "repair provider excludes raw logs and errors": "error_message" not in gemini_repair and "raw logs" in gemini_repair,
+    "repair provider validates patches": 'validate_patch(parsed["patch"])' in gemini_repair,
+    "repair provider context is allowlisted": "ALLOWED_CONTEXT_FILES" in gemini_repair,
 }
 missing = [name for name, passed in checks.items() if not passed]
 if missing:
