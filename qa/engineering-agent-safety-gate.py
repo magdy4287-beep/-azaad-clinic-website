@@ -12,6 +12,7 @@ FILES = {
     "diagnostics": ROOT / "scripts/engineering-agent/diagnostics.py",
     "report": ROOT / "scripts/engineering-agent/report.py",
     "patch_policy": ROOT / "scripts/engineering-agent/patch_policy.py",
+    "event_policy": ROOT / "scripts/engineering-agent/event_policy.py",
 }
 for name, path in FILES.items():
     if not path.exists():
@@ -24,6 +25,7 @@ rollback = FILES["rollback"].read_text(encoding="utf-8")
 diagnostics = FILES["diagnostics"].read_text(encoding="utf-8")
 report = FILES["report"].read_text(encoding="utf-8")
 patch_policy = FILES["patch_policy"].read_text(encoding="utf-8")
+event_policy = FILES["event_policy"].read_text(encoding="utf-8")
 
 checks = {
     "bounded three-strategy retry": "DEFAULT_MAX_ATTEMPTS = 3" in retry,
@@ -41,6 +43,7 @@ checks = {
     "sensitive path and data markers denied": "path_outside_repair_allowlist" in patch_policy and "private_patient_or_billing_data_marker" in patch_policy,
     "patch deletion and secret rejection": "deletion_not_allowed" in patch_policy and "secret_material_detected" in patch_policy,
     "existing QA gates cannot be edited": "only_new_test_files_may_be_added" in patch_policy,
+    "trusted main-only workflow intake": "head_branch") != "main" in event_policy,
 }
 missing = [name for name, passed in checks.items() if not passed]
 if missing:
