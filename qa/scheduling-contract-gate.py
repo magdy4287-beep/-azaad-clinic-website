@@ -31,6 +31,8 @@ checks={
  "waiting conversion uses allowed booking status": "appointment_time},'pending','unpaid',now(),now())" in api,
  "waiting conversion uses allowed status and booking link": "status='converted',converted_booking_id=${b[0].id}" in api,
  "waiting assignment UI supplies doctor date and time": "data-wdate=" in schedule and "data-wtime=" in schedule and "data-wdoctor=" in schedule,
+ "doctor filter change updates rendered bookings": "S.doctorFilter=$('sv2Doctor').value" in schedule and "onchange=" in schedule,
+ "rendered bookings honor selected doctor": "S.bookings.filter(b=>!S.doctorFilter||String(b.doctor_id||'')===S.doctorFilter)" in schedule,
 }
 for n,ok in checks.items(): print(("PASS" if ok else "FAIL")+": "+n)
 bad=[n for n,ok in checks.items() if not ok]
