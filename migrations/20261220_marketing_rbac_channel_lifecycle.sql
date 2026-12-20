@@ -186,6 +186,56 @@ WITH CHECK (
       AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 );
 
+-- A historical channel association is an immutable identity. Operational status and
+-- publication metadata may change, but a campaign/publication cannot be retargeted
+-- to a different channel to evade the delete guard.
+CREATE OR REPLACE FUNCTION private.guard_marketing_campaign_channel_link_update()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path TO 'pg_catalog', 'public'
+AS $function$
+BEGIN
+  IF NEW.channel_id IS DISTINCT FROM OLD.channel_id
+     OR NEW.campaign_id IS DISTINCT FROM OLD.campaign_id THEN
+    RAISE EXCEPTION USING
+      ERRCODE = '23514',
+      MESSAGE = 'MARKETING_CHANNEL_HISTORY_IMMUTABLE: channel/campaign link cannot be changed';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS clinic_marketing_campaign_channel_link_guard
+  ON public.clinic_marketing_campaign_channels;
+CREATE TRIGGER clinic_marketing_campaign_channel_link_guard
+  BEFORE UPDATE OF channel_id, campaign_id
+  ON public.clinic_marketing_campaign_channels
+  FOR EACH ROW EXECUTE FUNCTION private.guard_marketing_campaign_channel_link_update();
+
+CREATE OR REPLACE FUNCTION private.guard_marketing_publication_channel_link_update()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path TO 'pg_catalog', 'public'
+AS $function$
+BEGIN
+  IF NEW.channel_id IS DISTINCT FROM OLD.channel_id
+     OR NEW.post_id IS DISTINCT FROM OLD.post_id
+     OR NEW.campaign_id IS DISTINCT FROM OLD.campaign_id THEN
+    RAISE EXCEPTION USING
+      ERRCODE = '23514',
+      MESSAGE = 'MARKETING_PUBLICATION_HISTORY_IMMUTABLE: publication link cannot be changed';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS clinic_marketing_publication_channel_link_guard
+  ON public.clinic_marketing_publications;
+CREATE TRIGGER clinic_marketing_publication_channel_link_guard
+  BEFORE UPDATE OF channel_id, post_id, campaign_id
+  ON public.clinic_marketing_publications
+  FOR EACH ROW EXECUTE FUNCTION private.guard_marketing_publication_channel_link_update();
+
 -- Preserve historical marketing records: authenticated staff may read/create/update,
 -- but the API and database do not expose permanent deletion for marketing work items.
 DO $
