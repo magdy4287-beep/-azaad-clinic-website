@@ -27,6 +27,8 @@ jobs:
       - name: Validate patient assistant JavaScript syntax
         run: |
           node --check server/ai/patient-assistant-policy.js
+          node --check server/ai/patient-assistant-public-answer.js
+          node --check server/ai/patient-assistant-public-context.js
           node --check server/api/platform-patient-assistant.js
           node --check patient-assistant.js
           node --check "api/[...route].js"
