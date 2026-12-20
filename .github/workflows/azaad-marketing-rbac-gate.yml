@@ -17,6 +17,7 @@ on:
       - 'azaad-role-experience.js'
       - 'migrations/20261220_marketing_rbac_channel_lifecycle.sql'
       - 'qa/marketing-rbac-contract.py'
+      - 'docs/AZAAD_MARKETING_RBAC_CONTRACT.md'
       - '.github/workflows/azaad-marketing-rbac-gate.yml'
 permissions:
   contents: read
