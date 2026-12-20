@@ -1,4 +1,14 @@
 import { neon } from '@neondatabase/serverless';
+import { readFile } from 'node:fs/promises';
+
+const apiSource = await readFile(new URL('../api/_admin-appointments.js', import.meta.url), 'utf8');
+for (const [label, needle] of [
+  ['active staff account boundary', "and account_status='active'"],
+  ['required waiting-list date validation', 'if(!patientId||!body.service_id||!body.requested_date)'],
+  ['daily reconciliation partial unique index target', 'on conflict(report_date,staff_id) where staff_id is not null do update']
+]) {
+  if (!apiSource.includes(needle)) throw new Error(`FAIL-CLOSED: missing Admin API contract: ${label}`);
+}
 
 const databaseUrl = String(process.env.DATABASE_URL || '').trim();
 if (!databaseUrl) throw new Error('FAIL-CLOSED: DATABASE_URL is required for Admin schema certification.');
@@ -13,7 +23,10 @@ const checks = [
   ['patient demographics read', () => sql`select p.id,p.mrn,p.patient_name,p.patient_phone,p.patient_phone_normalized,p.patient_email,p.date_of_birth,p.gender,p.marital_status,p.residence,p.active,p.created_at,p.updated_at,mp.height_cm,mp.weight_kg from public.clinic_patients p left join public.clinic_patient_medical_profiles mp on mp.patient_id=p.id limit 0`],
   ['patient demographics update', () => sql`explain update public.clinic_patients set patient_name='Contract Patient',patient_phone='+10000000000',patient_phone_normalized='+10000000000',patient_email=null,date_of_birth=null,gender=null,marital_status=null,residence=null,updated_at=now() where id='00000000-0000-0000-0000-000000000000'::uuid`],
   ['patient medical profile upsert', () => sql`explain insert into public.clinic_patient_medical_profiles(patient_id,height_cm,weight_kg,updated_by,updated_at) values('00000000-0000-0000-0000-000000000000'::uuid,null,null,'00000000-0000-0000-0000-000000000000'::uuid,now()) on conflict(patient_id) do update set height_cm=excluded.height_cm,weight_kg=excluded.weight_kg,updated_by=excluded.updated_by,updated_at=now()`],
-  ['patient audit write', () => sql`explain insert into public.clinic_audit_log(actor_staff_id,action,entity_type,entity_id,before_data,after_data) values('00000000-0000-0000-0000-000000000000'::uuid,'PATIENT_DEMOGRAPHICS_UPDATED','clinic_patient','00000000-0000-0000-0000-000000000000','{}'::jsonb,'{}'::jsonb)`]
+  ['patient audit write', () => sql`explain insert into public.clinic_audit_log(actor_staff_id,action,entity_type,entity_id,before_data,after_data) values('00000000-0000-0000-0000-000000000000'::uuid,'PATIENT_DEMOGRAPHICS_UPDATED','clinic_patient','00000000-0000-0000-0000-000000000000','{}'::jsonb,'{}'::jsonb)`],
+  ['daily reconciliation upsert', () => sql`explain insert into public.clinic_daily_reconciliations(report_date,staff_id,employee_name,job_title,closed_at,appointment_count,cancelled_count,completed_count,no_show_count,invoice_count,invoiced_total,collected_total,outstanding_total,expense_total,ai_summary) values('2026-12-20','00000000-0000-0000-0000-000000000000'::uuid,'Contract','ADMIN',now(),0,0,0,0,0,0,0,0,0,'') on conflict(report_date,staff_id) where staff_id is not null do update set closed_at=excluded.closed_at,appointment_count=excluded.appointment_count,cancelled_count=excluded.cancelled_count,completed_count=excluded.completed_count,no_show_count=excluded.no_show_count,invoice_count=excluded.invoice_count,invoiced_total=excluded.invoiced_total,collected_total=excluded.collected_total,outstanding_total=excluded.outstanding_total,expense_total=excluded.expense_total,ai_summary=excluded.ai_summary`],
+  ['waiting-list insert with required date', () => sql`explain insert into public.clinic_waiting_list(patient_id,preferred_doctor_id,service_id,requested_date,priority,reason,patient_phone_snapshot,status,position,source,created_at) values('00000000-0000-0000-0000-000000000000'::uuid,null,'00000000-0000-0000-0000-000000000000'::uuid,'2026-12-20','normal',null,'+10000000000','waiting',1,'admin',now())`],
+  ['platform audit event insert', () => sql`explain insert into public.clinic_audit_events(actor_user_id,actor_staff_id,actor_role,action,entity_type,entity_id,details) values('00000000-0000-0000-0000-000000000000'::uuid,'00000000-0000-0000-0000-000000000000'::uuid,'ADMIN','CONTRACT','contract',null,'{}'::jsonb)`]
 ];
 
 for (const [name, run] of checks) {
