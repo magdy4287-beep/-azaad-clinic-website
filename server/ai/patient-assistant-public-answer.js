@@ -14,7 +14,7 @@ function localeName(item, locale) { return locale === 'en' ? (item.name_en || it
 
 function categoryFor(message) {
   const value = normalize(message);
-  if (includesAny(value, ['مواعيد متاحه', 'موعد متاح', 'حجز', 'availability', 'available appointment', 'available slot', 'appointment slot'])) return 'availability';
+  if (includesAny(value, ['مواعيد متاحه', 'موعد متاح', 'مواعيد', 'حجز', 'availability', 'available appointment', 'available slot', 'appointment slot'])) return 'availability';
   if (includesAny(value, ['مواعيد العمل', 'ساعات العمل', 'مفتوح', 'تفتح', 'تغلق', 'working hours', 'opening hours', 'business hours', 'when are you open'])) return 'hours';
   if (includesAny(value, ['رقم التواصل', 'التواصل', 'رقم الهاتف', 'رقم التليفون', 'العنوان', 'واتساب', 'البريد الالكتروني', 'contact', 'phone', 'address', 'whatsapp', 'email'])) return 'contact';
   if (includesAny(value, ['الاطباء', 'الطبيب', 'الدكتور', 'دكتور', 'طبيب', 'doctors', 'doctor', 'physician'])) return 'doctors';
