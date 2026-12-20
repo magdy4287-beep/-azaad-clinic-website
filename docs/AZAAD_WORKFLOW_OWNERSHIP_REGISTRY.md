@@ -17,7 +17,8 @@ This registry is the architectural source of truth for GitHub Actions workflow o
 | `scheduling-actions-gate.yml` | Scheduling actions | Scheduling action contract | Canonical scheduling-actions gate |
 | `azaad-booking-ui-final-fix.yml` | Booking presentation behavior | Booking UI formatting/action contract | Canonical booking-UI gate |
 | `azaad-clinical-ai-gate.yml` | Clinician AI safety/UX | Clinical AI cockpit, longitudinal evidence and safety boundary | Canonical clinical-AI gate |
-| `azaad-ai-gate.yml` | AI operating system | AI operating-system contract | Canonical AI platform gate |\n| `azaad-engineering-agent-gate.yml` | Autonomous engineering policy core | Incident fingerprinting, bounded retries, repair safety, verification allowlist, rollback and privacy-safe reporting | Canonical engineering-agent gate |
+| `azaad-ai-gate.yml` | AI operating system | AI operating-system contract | Canonical AI platform gate |
+| `azaad-engineering-agent-gate.yml` | Autonomous engineering policy core | Incident fingerprinting, bounded retries, repair safety, verification allowlist, rollback and privacy-safe reporting | Canonical engineering-agent gate |
 | `azaad-department-ai-gate.yml` | Department AI boundaries | Department-level AI contracts | Canonical domain gate |
 | `azaad-executive-ai-gate.yml` | Executive AI boundaries | Executive AI contracts | Canonical domain gate |
 | `azaad-feature-evolution-gate.yml` | Feature evolution | Marketing/public privacy feature contract and required feature artifacts | Canonical feature gate |
@@ -53,7 +54,9 @@ This registry is the architectural source of truth for GitHub Actions workflow o
 
 `azaad-booking-ui-final-fix.yml` owns presentation behavior and is intentionally not duplicated by another booking UI workflow.
 
-`azaad-ai-gate.yml` and `azaad-clinical-ai-gate.yml` are separate because one owns the general AI operating boundary and the other owns clinician-facing clinical AI safety.\n\n`azaad-engineering-agent-gate.yml` is separate from the AI platform and clinical AI gates because it owns deterministic software-repair policy, retry budgets, command safety, rollback decisions and incident-report contracts; it does not run the repair executor or touch production data.
+`azaad-ai-gate.yml` and `azaad-clinical-ai-gate.yml` are separate because one owns the general AI operating boundary and the other owns clinician-facing clinical AI safety.
+
+`azaad-engineering-agent-gate.yml` is separate from the AI platform and clinical AI gates because it owns deterministic software-repair policy, retry budgets, command safety, rollback decisions and incident-report contracts; it does not run the repair executor or touch production data.
 
 `azaad-clinical-authorization-e2e.yml` is separate from `azaad-browser-e2e.yml`: authorization semantics and browser runtime behavior are different evidence surfaces.
 
