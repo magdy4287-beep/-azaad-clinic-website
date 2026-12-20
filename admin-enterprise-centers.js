@@ -17,6 +17,7 @@
     if (!response.ok) throw new Error(body?.error || `HTTP ${response.status}`);
     return body;
   }
+  const statusKey = (value) => String(value || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
   const cards = (items) => items.map((item) => `<div class="item"><strong>${esc(item[0])}</strong><strong>${esc(item[1])}</strong></div>`).join('');
   const rcmStatus = (status) => ({ paid:'🟢 مدفوعة', partial:'🟡 جزئية', unpaid:'🔴 غير مدفوعة', overdue:'⏰ متأخرة' }[String(status || 'unpaid').toLowerCase()] || String(status || 'unpaid'));
   const rcmRows = (rows) => rows.length ? `<div class="table" style="overflow:auto;margin-top:14px"><table style="width:100%;min-width:1050px;border-collapse:collapse"><thead><tr><th>🧾 الفاتورة</th><th>المريض</th><th>🆔 MRN</th><th>🧑‍⚕️ الطبيب</th><th>📅 التاريخ</th><th>💰 الإجمالي</th><th>💳 المدفوع</th><th>⚠️ المتبقي</th><th>🚦 الحالة</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${esc(row.invoice_number || row.id)}</td><td>${esc(row.patient_name || '—')}</td><td>${esc(row.mrn || '—')}</td><td>${esc(row.doctor_name || '—')}</td><td>${esc(row.invoice_date || row.created_at?.slice(0,10) || '—')}</td><td>${money(row.total_amount)}</td><td>${money(row.paid_amount)}</td><td>${money(row.remaining_amount)}</td><td>${esc(rcmStatus(row.status))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">📭 لا توجد فواتير مطابقة.</div>';
@@ -28,8 +29,24 @@
       if(key==='rcm'){ const d=await call('/api/invoices?limit=200'); const s=d.summary||{}; body.innerHTML=cards([['الفواتير',s.count],['إجمالي الفواتير',money(s.total)],['المحصّل',money(s.paid)],['المتبقي',money(s.remaining)],['مدفوعة',s.paid_invoices],['جزئية',s.partial_invoices],['غير مدفوعة',s.unpaid_invoices]])+rcmRows(d.invoices||[]); return; }
       if(key==='patient360'){ body.innerHTML='<label>رقم المريض / MRN / الاسم / الهاتف<input id="patient360Query" placeholder="AZA-000001 أو اسم المريض"></label><button id="patient360Search" class="btn btn-primary" type="button">🔎 بحث</button><div id="patient360Result" class="items" style="margin-top:12px"></div>'; $('patient360Search').onclick=async()=>{const query=$('patient360Query').value.trim(),output=$('patient360Result');if(!query)return;output.innerHTML='<div class="empty">⏳</div>';try{const data=await call(`/api/patient-financial-summary?q=${encodeURIComponent(query)}`);output.innerHTML=cards([['المريض',data.patient?.patient_name],['MRN',data.patient?.mrn],['الهاتف',data.patient?.patient_phone],['الفواتير',money(data.summary?.total_invoices)],['المدفوع',money(data.summary?.total_paid)],['المتبقي',money(data.summary?.balance)]]);}catch(error){output.innerHTML=`<div class="error">${esc(error.message)}</div>`;}};return; }
       const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
-      if(key==='analytics'){const data=await call(`/api/admin-appointments?from=${today}&to=${today}`);const k=data.kpis||data.summary||{};body.innerHTML=cards([['الحجوزات',k.bookings||data.count],['مؤكد',k.confirmed],['مكتمل',k.completed],['No-Show',k.no_show],['معدل الإكمال',`${k.completion_rate||0}%`]]);return;}
-      if(key==='insights'){const data=await call(`/api/ai-insights?from=${today}&to=${today}`);const rows=data.insights||[];body.innerHTML=cards([['Insights',rows.length],['Open follow-ups',data.kpis?.open_followups||0],['Open alerts',data.kpis?.open_alerts||0],['No-show rate',`${data.kpis?.no_show_rate||0}%`]])+rows.map((row)=>`<div class="item"><div><strong>${esc(row.title_ar||row.summary_ar||row.insight_type)}</strong><div class="muted">${esc(row.recommendation_ar||row.summary_ar||'')}</div></div><span class="badge">${esc(row.severity||'')} · ${esc(row.status||'OPEN')}</span></div>`).join('');return;}
+      if(key==='analytics'){
+        const data=await call(`/api/admin-appointments?from=${today}&to=${today}`);
+        const rows=Array.isArray(data.appointments)?data.appointments:[];
+        const count=(...statuses)=>rows.filter(row=>statuses.includes(statusKey(row.status))).length;
+        const completed=count('completed','done');
+        const completionRate=rows.length?Math.round((completed/rows.length)*1000)/10:0;
+        body.innerHTML=cards([['الحجوزات',Number(data.count??rows.length)],['مؤكد',count('booked','scheduled','confirmed')],['مكتمل',completed],['No-Show',count('no_show','noshow')],['معدل الإكمال',`${completionRate}%`]]);
+        return;
+      }
+      if(key==='insights'){
+        const data=await call('/api/ai-insights');
+        const rows=Array.isArray(data.insights)?data.insights:[];
+        const total=Number(data.metrics?.total||0);
+        const byStatus=data.metrics?.byStatus||{};
+        const count=(...statuses)=>Object.entries(byStatus).reduce((sum,[status,value])=>sum+(statuses.includes(statusKey(status))?Number(value||0):0),0);
+        body.innerHTML=cards([['إجمالي الحجوزات',total],['مكتمل',count('completed','done')],['ملغي',count('cancelled','canceled')],['عدم الحضور',count('no_show','noshow')]])+rows.map((row)=>`<div class="item"><div><strong>${esc(row.title_ar||row.summary_ar||row.insight_type)}</strong><div class="muted">${esc(row.recommendation_ar||row.summary_ar||'')}</div></div><span class="badge">${esc(row.severity||'')} · ${esc(row.status||'OPEN')}</span></div>`).join('');
+        return;
+      }
       if(key==='finance'||key==='marketing'||key==='security'){body.innerHTML='<div class="empty">بيانات الوحدة متاحة عبر حدود الخادم الآمنة وسيتم عرضها بعد تهيئة نقطة API الخاصة بها.</div>';return;}
       body.innerHTML='<div class="empty">لا توجد بيانات متاحة حاليًا.</div>';
     } catch(error){body.innerHTML=`<div class="error">تعذر تحميل ${esc(D[key][0])}: ${esc(error.message)}</div>`;}

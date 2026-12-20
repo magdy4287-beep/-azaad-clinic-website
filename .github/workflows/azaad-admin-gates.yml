@@ -49,3 +49,6 @@ jobs:
 
       - name: Run canonical Marketing Studio V4 gate
         run: python3 qa/marketing-studio-v4-gate.py
+
+      - name: Run enterprise Analytics and Smart Insights API-shape gate
+        run: python3 qa/admin-domain-ownership-matrix.py
