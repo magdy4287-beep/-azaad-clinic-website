@@ -107,3 +107,15 @@ test('patient assistant rejects unsupported methods and oversized messages', asy
   await handler({ method: 'POST', body: { message: 'x'.repeat(1001) }, headers: {} }, sizeResponse);
   assert.equal(sizeResponse.statusCode, 413);
 });
+
+test('patient assistant falls back safely when public clinic data is unavailable', async () => {
+  const result = await invoke('What are the clinic services?', 'en', {
+    loadPublicContext: async () => { throw new Error('database unavailable'); },
+  });
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.parsed.provider, 'local-safe-fallback');
+  assert.equal(result.parsed.allowed, true);
+  assert.match(result.parsed.message, /temporarily unavailable/i);
+  assert.equal('patient' in result.parsed, false);
+  assert.equal('invoices' in result.parsed, false);
+});
