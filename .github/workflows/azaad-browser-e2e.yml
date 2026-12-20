@@ -247,4 +247,4 @@ jobs:
           grep -Eiq 'evidence-gated|evidence-gating|certification' "$plan"
           echo 'Production Certification policy contract: PASS'
 
-# Certification trigger-only commit: runtime behavior unchanged; push path intentionally exercises exact-SHA production E2E.
+# Canonical Browser E2E keeps Frontdesk coverage separate from the privileged OWNER/ADMIN/MANAGER panel matrix. The privileged matrix is read-only; CRUD certification remains a separate fixture-backed gate.
