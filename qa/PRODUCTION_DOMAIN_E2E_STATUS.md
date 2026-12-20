@@ -3,11 +3,12 @@
 ## Current exact-SHA checkpoint
 
 - Canonical branch: `main`
-- Latest merged main SHA: `7596150e6e4f292701fd3d03ac8284b42fea3c01` (PR #153).
-- Production Browser E2E run #2634: **20 passed, 0 failed** against the exact production artifact for that SHA.
-- Production artifact SHA verification: **PASS** for `7596150e6e4f292701fd3d03ac8284b42fea3c01`.
-- The privileged Admin matrix step was reached but emitted **NOT PROVEN** because `AZAAD_E2E_ADMIN_USERNAME` and `AZAAD_E2E_ADMIN_PASSWORD` resolved to empty values; the 19-panel privileged matrix did not run.
-- The Production Certification Gate run for this push failed because its push-event branch treated QA/workflow-only changes as runtime-affecting despite successful exact-SHA Browser E2E evidence. A follow-up gate correction is being reviewed separately.
+- Latest merged main SHA: `e7363764d40bf44d3b8a2731b3752da38065721d` (PR #155).
+- Vercel production deployment: `dpl_7djGzxEej6mxagLf45KXjfFnH9kq`, **READY**, exact SHA match.
+- Production Browser E2E run #2649 (`50582322946`): **20 passed, 0 failed**.
+- Privileged Admin matrix: **1 passed, 0 failed**. Dedicated privileged CI credentials were present and the test validated an OWNER/ADMIN/MANAGER role while activating/rendering all 19 current Admin navigation panels.
+- Full-domain authenticated data/CRUD certification remains **NOT PROVEN**. The matrix is read-only navigation/rendering evidence.
+- Clinical-AI push workflow run #395 is reported failed with **zero jobs**. It supplies no job-level test evidence and is tracked separately from product-code test failures.
 
 ## Full-domain certification boundary
 
