@@ -12,7 +12,7 @@ checks = {
     "only OWNER and ADMIN can manage central channels": "new Set(['OWNER', 'ADMIN'])" in api and "requireChannelManager(auth)" in api,
     "channel delete is OWNER-only": "auth.role !== 'OWNER'" in api and "owner_only_channel_delete" in api,
     "linked channels cannot be permanently deleted": "clinic_marketing_campaign_channels where channel_id" in api and "clinic_marketing_publications where channel_id" in api,
-    "marketing can only select active channels": "upper(s.role) IN ('MANAGER', 'MARKETING') AND active = true AND archived_at IS NULL" in migration,
+    "marketing can only select active channels": "upper(s.role) IN ('MANAGER', 'MARKETING') AND public.clinic_marketing_channels.active = true AND public.clinic_marketing_channels.archived_at IS NULL" in migration,
     "API supports channel archive lifecycle": all(x in api for x in ("archive_channel", "restore_channel", "set_channel_status", "update_channel", "add_channel")),
     "API validates active channels before campaign/post use": "assertActiveChannels(sql, ids)" in api and "channel_inactive_or_unavailable" in api,
     "campaign and post writes are supported": all(x in api for x in ("create_campaign", "update_campaign", "create_post", "update_post", "schedule_post")),
