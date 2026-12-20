@@ -8,6 +8,7 @@ api = api_path.read_text(encoding="utf-8") if api_path.exists() else ""
 ui = (ROOT / "doctors-center-v2.js").read_text(encoding="utf-8")
 staff_api = (ROOT / "api" / "_staff-admin.js").read_text(encoding="utf-8")
 lazy = (ROOT / "qa" / "lazy-admin-modules.py").read_text(encoding="utf-8")
+convert = (ROOT / "doctor-staff-convert.js").read_text(encoding="utf-8")
 
 checks = []
 def check(name, ok):
@@ -29,6 +30,7 @@ check("doctors UI supports safe deactivation without deletion", "active:false" i
 check("doctor list and forms escape untrusted profile values", "const esc=" in ui and "esc(" in ui)
 check("doctor module remains lazy-loaded only for doctors panel", '"doctors":' in lazy and "doctors-center-v2.js" in lazy)
 check("staff binding list includes existing doctor records", "doctors" in staff_api and "clinic_doctors" in staff_api and "doctors," in staff_api)
+check("doctor conversion sends action in canonical request body", "body:JSON.stringify({action,...payload})" in convert and "?action=" not in convert)
 
 failed = False
 for name, ok in checks:
