@@ -76,27 +76,40 @@ async function authenticate(page) {
 }
 
 test('privileged Admin identity can activate and render every current Admin navigation panel', async ({ page }) => {
+  const role = await authenticate(page);
   const errors = [];
-  const backendFailures = [];
+  const networkFailures = [];
+  let activePanel = 'post-authentication/initial-state';
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   page.on('response', response => {
-    if (response.url().includes('/api/') && [401, 403, 500, 502, 503].includes(response.status())) {
-      backendFailures.push({ method: response.request().method(), status: response.status(), url: response.url() });
+    if ([401, 403, 500, 502, 503].includes(response.status())) {
+      const requestUrl = new URL(response.url());
+      const safeQueryKeys = ['resource','table','api','from','to','limit','action','feature','type','date'];
+      const query = Object.fromEntries(safeQueryKeys
+        .filter(key => requestUrl.searchParams.has(key))
+        .map(key => [key, requestUrl.searchParams.get(key)]));
+      networkFailures.push({
+        panel: activePanel,
+        method: response.request().method(),
+        status: response.status(),
+        resourceType: response.request().resourceType(),
+        url: `${requestUrl.origin}${requestUrl.pathname}`,
+        query
+      });
     }
   });
-
-  const role = await authenticate(page);
   await page.waitForTimeout(1000);
-  const visiblePanels = await page.locator('.tabs .tab[data-panel]:visible').evaluateAll(nodes =>
+  const visiblePanels = await page.locator('.admin-tree .tab[data-panel]:visible').evaluateAll(nodes =>
     nodes.map(node => node.getAttribute('data-panel')).filter(Boolean)
   );
 
   expect(visiblePanels.length, 'Privileged Admin navigation must expose panels').toBeGreaterThan(0);
   for (const domain of REQUIRED_DOMAINS) {
     expect(visiblePanels, `Role ${role} must expose ${domain.name} panel ${domain.panel}`).toContain(domain.panel);
-    const button = page.locator(`.tabs .tab[data-panel="${domain.panel}"]:visible`).first();
+    const button = page.locator(`.admin-tree .tab[data-panel="${domain.panel}"]:visible`).first();
     await expect(button, `${domain.name} navigation control must be visible`).toBeVisible();
+    activePanel = domain.panel;
     await button.click();
 
     const section = page.locator(`#${domain.panel}`).first();
@@ -110,6 +123,6 @@ test('privileged Admin identity can activate and render every current Admin navi
     expect(content.text.length, `${domain.name} panel must not be an empty shell`).toBeGreaterThan(0);
   }
 
-  expect(errors, `Unexpected browser errors: ${JSON.stringify(errors)}`).toEqual([]);
-  expect(backendFailures, `Critical backend responses failed: ${JSON.stringify(backendFailures)}`).toEqual([]);
+  expect(errors, `Unexpected browser errors: ${JSON.stringify(errors)}; failed network responses: ${JSON.stringify(networkFailures)}`).toEqual([]);
+  expect(networkFailures, `Critical network responses failed by active panel: ${JSON.stringify(networkFailures)}`).toEqual([]);
 });

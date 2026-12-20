@@ -8,9 +8,9 @@
     'insightsEnterprisePanel','securityEnterprisePanel'
   ];
   const ROLE_PANELS = {
-    OWNER:['bookings','doctors','services','schedules','posts','holidays','hours','staff','settings','account', ...ENTERPRISE_ADMIN_PANELS],
-    ADMIN:['bookings','doctors','services','schedules','posts','holidays','hours','staff','settings','account', ...ENTERPRISE_ADMIN_PANELS],
-    MANAGER:['bookings','doctors','services','schedules','posts','holidays','hours','staff','settings','account', ...ENTERPRISE_ADMIN_PANELS],
+    OWNER:['bookings','calendar','doctors','services','schedules','posts','holidays','hours','staff','settings','account', ...ENTERPRISE_ADMIN_PANELS],
+    ADMIN:['bookings','calendar','doctors','services','schedules','posts','holidays','hours','staff','settings','account', ...ENTERPRISE_ADMIN_PANELS],
+    MANAGER:['bookings','calendar','doctors','services','schedules','posts','holidays','hours','staff','settings','account', ...ENTERPRISE_ADMIN_PANELS],
     SECRETARY:['bookings'], RECEPTION:['bookings'], CASHIER:['bookings'], MARKETING:['posts','marketingEnterprisePanel']
   };
   const getAuthenticatedRole = () => {
