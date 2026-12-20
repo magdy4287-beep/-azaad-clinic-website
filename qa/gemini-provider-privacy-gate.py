@@ -7,8 +7,9 @@ ADAPTER = ROOT / "server/ai/provider-adapter.js"
 API = ROOT / "server/api/platform-ai-insights.js"
 PATIENT_API = ROOT / "server/api/platform-patient-assistant.js"
 UI = ROOT / "ai-operating-center.js"
+PUBLIC_ANSWER = ROOT / "server/ai/patient-assistant-public-answer.js"
 
-for path in (ADAPTER, API, PATIENT_API, UI):
+for path in (ADAPTER, API, PATIENT_API, UI, PUBLIC_ANSWER):
     if not path.exists():
         raise SystemExit("Gemini provider gate failed: missing " + str(path.relative_to(ROOT)))
 
@@ -16,6 +17,7 @@ adapter = ADAPTER.read_text(encoding="utf-8")
 api = API.read_text(encoding="utf-8")
 patient_api = PATIENT_API.read_text(encoding="utf-8")
 ui = UI.read_text(encoding="utf-8")
+public_answer = PUBLIC_ANSWER.read_text(encoding="utf-8")
 
 required = {
     "free-tier opt-in": "GEMINI_FREE_TIER_CONFIRMED !== 'true'",
@@ -26,6 +28,7 @@ required = {
     "aggregate-only request": "Aggregate metrics:",
     "no search or tools": "JSON.stringify({ model: GEMINI_MODEL, input })",
     "safe fallback": "provider_unavailable",
+    "fixed free-tier model": "gemini-3.8-flash",
 }
 missing = [name for name, marker in required.items() if marker not in adapter]
 if missing:
@@ -37,6 +40,9 @@ if "generateAggregateNarrative" in patient_api or "GEMINI_API_KEY" in patient_ap
     raise SystemExit("patient assistant must never call Gemini or forward patient prompts")
 if "GEMINI_API_KEY" in ui or "generativelanguage.googleapis.com" in ui:
     raise SystemExit("Gemini credentials or provider calls must remain server-side")
+
+if any(marker in public_answer for marker in ("fetch(", "GEMINI_API_KEY", "generativelanguage.googleapis.com", "clinic_patients", "clinic_invoices", "patient_id", "invoice_id")):
+    raise SystemExit("patient assistant public answer must not call an external model or access private data")
 
 for forbidden in ("patient_id", "patient_name", "medical_record", "invoice_id"):
     if forbidden in adapter:
