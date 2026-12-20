@@ -74,3 +74,14 @@ test('extracts availability only when doctor, service and explicit date all matc
 test('does not guess missing availability parameters', () => {
   assert.equal(extractAvailabilityRequest('مواعيد متاحة غدا', context), null);
 });
+
+test('Arabic working-hours wording is not mistaken for appointment availability', () => {
+  const result = buildPublicAnswer({ message: 'ما هي مواعيد العمل؟', locale: 'ar', context });
+  assert.equal(result.category, 'hours');
+  assert.match(result.message, /الأحد/);
+});
+
+test('does not query slots when a doctor and service are mentioned without an appointment request', () => {
+  const result = extractAvailabilityRequest('معلومات عن د. أحمد علي كشف باطنة يوم 2026-12-22', context);
+  assert.equal(result, null);
+});
