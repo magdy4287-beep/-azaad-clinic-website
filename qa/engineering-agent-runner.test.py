@@ -105,7 +105,7 @@ class GeminiRepairAdapterTests(unittest.TestCase):
         self.assertEqual(calls, [])
 
     def test_sends_only_allowlisted_code_and_safe_incident_metadata(self):
-        patch_text = "diff --git a/server/ai/provider-adapter.js b/server/ai/provider-adapter.js\\n--- a/server/ai/provider-adapter.js\\n+++ b/server/ai/provider-adapter.js\\n@@ -1 +1 @@\\n-old\\n+new\\n"
+        patch_text = "diff --git a/server/ai/provider-adapter.js b/server/ai/provider-adapter.js\n--- a/server/ai/provider-adapter.js\n+++ b/server/ai/provider-adapter.js\n@@ -1 +1 @@\n-old\n+new\n"
         payload = {"steps": [{"type": "model_output", "content": [{"type": "text", "text": __import__("json").dumps({"patch": patch_text, "summary": "Corrects a bounded provider response validation issue."})}]}]}
         captured = {}
         def opener(request, timeout):
@@ -128,7 +128,7 @@ class GeminiRepairAdapterTests(unittest.TestCase):
         self.assertIn("x-goog-api-key", {key.lower() for key in captured["headers"]})
 
     def test_rejects_unsafe_patch_and_provider_failures(self):
-        unsafe_patch = "diff --git a/server/api/platform-ai-insights.js b/server/api/platform-ai-insights.js\\n--- a/server/api/platform-ai-insights.js\\n+++ b/server/api/platform-ai-insights.js\\n@@ -1 +1 @@\\n-old\\n+new\\n"
+        unsafe_patch = "diff --git a/server/api/platform-ai-insights.js b/server/api/platform-ai-insights.js\n--- a/server/api/platform-ai-insights.js\n+++ b/server/api/platform-ai-insights.js\n@@ -1 +1 @@\n-old\n+new\n"
         payload = {"steps": [{"type": "model_output", "content": [{"type": "text", "text": __import__("json").dumps({"patch": unsafe_patch, "summary": "A bounded repair."})}]}]}
         result = generate_patch(
             {"workflow": "Azaad AI Operating System Gate", "failed_step": "Validate Gemini provider privacy and free-tier boundary"},
