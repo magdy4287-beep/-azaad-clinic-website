@@ -140,6 +140,17 @@ class GeminiRepairAdapterTests(unittest.TestCase):
             opener=lambda *args, **kwargs: FakeResponse(payload),
         )
         self.assertEqual(result["status"], "rejected")
+        unprovided_context_patch = "diff --git a/ai-operating-center.js b/ai-operating-center.js\\n--- a/ai-operating-center.js\\n+++ b/ai-operating-center.js\\n@@ -1 +1 @@\\n-old\\n+new\\n"
+        unprovided_payload = {"steps": [{"type": "model_output", "content": [{"type": "text", "text": __import__("json").dumps({"patch": unprovided_context_patch, "summary": "A bounded repair."})}]}]}
+        unprovided = generate_patch(
+            {"workflow": "Azaad AI Operating System Gate"},
+            {"server/ai/provider-adapter.js": "export const safe = true;"},
+            "minimal_patch",
+            env=self.enabled_env(),
+            opener=lambda *args, **kwargs: FakeResponse(unprovided_payload),
+        )
+        self.assertEqual(unprovided["status"], "rejected")
+        self.assertEqual(unprovided["reason"], "patch_path_not_in_provided_context")
         failed = generate_patch(
             {"workflow": "Azaad AI Operating System Gate", "failed_step": "Validate Gemini provider privacy and free-tier boundary"},
             {"server/ai/provider-adapter.js": "export const safe = true;"},
