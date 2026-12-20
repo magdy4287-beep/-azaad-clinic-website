@@ -40,6 +40,7 @@ checks = {
     "strict patch size and file budgets": "MAX_PATCH_BYTES = 64 * 1024" in patch_policy and "MAX_FILES = 5" in patch_policy,
     "sensitive path and data markers denied": "path_outside_repair_allowlist" in patch_policy and "private_patient_or_billing_data_marker" in patch_policy,
     "patch deletion and secret rejection": "deletion_not_allowed" in patch_policy and "secret_material_detected" in patch_policy,
+    "existing QA gates cannot be edited": "only_new_test_files_may_be_added" in patch_policy,
 }
 missing = [name for name, passed in checks.items() if not passed]
 if missing:
