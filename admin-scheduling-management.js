@@ -83,7 +83,7 @@
   }
   window.addEventListener('azaad:admin-panel-activated',event=>{const panel=event.detail?.panel;if(['schedules','holidays','hours','settings'].includes(panel))void activate(panel);});
   window.addEventListener('azaad:admin-authenticated',()=>{const p=state.active;if(p)void activate(p);});
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{const p=document.querySelector('.tab.active')?.dataset.panel;if(p&&['schedules','holidays','hours','settings'].includes(p))void activate(p);},{once:true});
-  else {const p=document.querySelector('.tab.active')?.dataset.panel;if(p&&['schedules','holidays','hours','settings'].includes(p))void activate(p);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{const p=document.querySelector('.admin-tree .tab.active')?.dataset.panel;if(p&&['schedules','holidays','hours','settings'].includes(p))void activate(p);},{once:true});
+  else {const p=document.querySelector('.admin-tree .tab.active')?.dataset.panel;if(p&&['schedules','holidays','hours','settings'].includes(p))void activate(p);}
   window.AZAAD_SCHEDULING_ADMIN={activate,refresh:()=>activate(state.active)};
 })();
