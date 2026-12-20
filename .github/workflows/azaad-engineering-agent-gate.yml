@@ -18,6 +18,9 @@ on:
       - main
     paths:
       - "scripts/engineering-agent/**"
+      - ".github/workflows/azaad-autonomous-repair.yml"
+      - "docs/AZAAD_WORKFLOW_OWNERSHIP_REGISTRY.md"
+      - "docs/specs/2026-12-20-autonomous-repair-execution-host.md"
       - "qa/engineering-agent-core.test.py"
       - "qa/engineering-agent-runner.test.py"
       - "qa/engineering-agent-safety-gate.py"
