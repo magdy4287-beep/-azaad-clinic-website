@@ -52,3 +52,6 @@ jobs:
 
       - name: Run enterprise Analytics and Smart Insights API-shape gate
         run: python3 qa/admin-domain-ownership-matrix.py
+
+      - name: Run Admin Doctors CRUD contract gate
+        run: python3 qa/admin-doctors-crud-contract.py

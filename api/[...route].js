@@ -7,6 +7,7 @@ void _runtimeContract;
 
 const legacy = {
   'admin-appointments': './_admin-appointments.js',
+  'doctors': './_doctors.js',
   'admin-auth': './_admin-auth.js',
   'clinical-assessments': './_clinical-assessments.js',
   'emergency-department': './_emergency-department.js',
