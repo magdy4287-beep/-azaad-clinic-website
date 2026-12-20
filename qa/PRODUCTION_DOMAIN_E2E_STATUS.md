@@ -3,7 +3,8 @@
 ## Current exact-SHA checkpoint
 
 - Canonical branch: `main`
-- Canonical SHA: `6117c80157419b60b593cadada3690376cba6efd`
+- Latest mainline documentation SHA: `b901154544b054c3b88bf21424fc991555b960af` (PR #152).
+- Last verified production application artifact before this test PR: `6117c80157419b60b593cadada3690376cba6efd`.
 - PR #149: merged.
 - Vercel production deployment: `dpl_BY4gZrzqkttDGpgkmsSNx5uoLp21` — **READY**, built from the canonical SHA.
 - Production Browser E2E run #2632: **20 passed, 1 skipped**.
@@ -42,11 +43,11 @@ The current `admin.html` has 19 unique Admin navigation `data-panel` identifiers
 18. Smart Insights
 19. Security
 
-Issue #89 refers to 20 domains. The extra expected domain, if any, must be identified from the canonical domain map and authenticated surfaces before the inventory is called complete.
+The canonical hospital master domain map separately defines 28 hospital-level business domains. Those are not the same thing as Admin navigation panels. Issue #89's historical 20-domain target does not currently map one-to-one to either inventory; no 20th Admin panel will be invented to satisfy the count. The owner must reconcile the acceptance target with the product scope before claiming full-domain coverage.
 
 ### Existing certification test limitation
 
-`qa/admin-domain-certification-matrix.spec.mjs` currently lists 11 enterprise domains:
+`qa/admin-domain-certification-matrix.spec.mjs` now enumerates all 19 current Admin navigation panels. It requires a dedicated OWNER/ADMIN/MANAGER CI identity and tests panel visibility, activation, substantive rendering, and critical API response failures. It is a read-only navigation/rendering gate, not CRUD certification.
 
 - Doctors
 - Services
@@ -60,7 +61,7 @@ Issue #89 refers to 20 domains. The extra expected domain, if any, must be ident
 - Smart Insights
 - Security
 
-The test requires an OWNER, ADMIN, or MANAGER role. The production Browser E2E workflow currently uses `frontdesk_azaad`, so the enterprise matrix is skipped for that Frontdesk identity. The latest run's summary confirms one skipped test. Do not count the matrix as passing privileged-domain certification.
+The canonical Browser E2E workflow now runs the general suite using the Frontdesk identity and runs the privileged panel matrix separately using `AZAAD_E2E_ADMIN_USERNAME` and `AZAAD_E2E_ADMIN_PASSWORD` repository Actions secrets. If either secret is absent, the workflow emits an explicit `NOT PROVEN` warning and does not misrepresent the Frontdesk suite as privileged coverage. If configured with a non-privileged identity, the matrix fails rather than silently skipping.
 
 The existing matrix primarily checks navigation and substantive panel rendering. It does not yet prove every domain's authenticated data retrieval and permitted CRUD mutations. The ownership matrix deliberately does not claim dedicated backend mappings for Finance, Marketing, and Security; those boundaries require evidence, not assumptions.
 
@@ -80,10 +81,10 @@ Each domain must prove, where applicable:
 
 ## Next gate
 
-1. Reconcile the 20-domain target with the 19 current Admin navigation panels and any separate patient-facing surface.
-2. Provision a dedicated least-privilege OWNER/ADMIN/MANAGER CI identity through GitHub Actions secrets.
-3. Extend the existing canonical matrix to cover every verified domain and its real API/data boundary.
-4. Keep production read checks separate from fixture-backed mutations.
-5. Run the expanded suite against the exact production artifact and record evidence per domain.
+1. Reconcile issue #89's 20-domain acceptance target with the 19 Admin panels and 28 hospital-level domains in the master map.
+2. Configure repository Actions secrets `AZAAD_E2E_ADMIN_USERNAME` and `AZAAD_E2E_ADMIN_PASSWORD` for a dedicated least-privilege OWNER/ADMIN/MANAGER test identity; never commit credentials.
+3. Run the 19-panel privileged read-only matrix against the exact production artifact.
+4. Map each panel to its real API/data boundary and add fixture-backed permitted CRUD tests only where isolated test fixtures and audit evidence exist.
+5. Keep production read checks separate from fixture-backed mutations and record exact-SHA evidence per domain.
 
 A green navigation test, registry entry, skipped test, or successful deployment is not proof of full-domain CRUD. Missing evidence remains **NOT PROVEN**.

@@ -182,7 +182,7 @@ jobs:
           AZAAD_BASE_URL: https://azaad-clinic-website.vercel.app
           AZAAD_EXPECTED_PRODUCTION_SHA: ${{ github.sha }}
           AZAAD_TEST_PASSWORD: ${{ secrets.AZAAD_E2E_FRONTDESK_PASSWORD }}
-        run: npx playwright test --workers=1 qa/browser-e2e.spec.mjs qa/admin-domain-runtime-e2e.spec.mjs qa/admin-domain-certification-matrix.spec.mjs qa/platform-control-plane.spec.mjs qa/responsive-ui.spec.mjs qa/public-language-media-e2e.spec.mjs qa/patient-portal-e2e.spec.mjs
+        run: npx playwright test --workers=1 qa/browser-e2e.spec.mjs qa/admin-domain-runtime-e2e.spec.mjs qa/platform-control-plane.spec.mjs qa/responsive-ui.spec.mjs qa/public-language-media-e2e.spec.mjs qa/patient-portal-e2e.spec.mjs
 
       - name: Run browser shell/control-plane/domain/responsive E2E against exact checked-out canonical production build on pull requests and branch dispatches
         if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
@@ -190,7 +190,49 @@ jobs:
           AZAAD_BASE_URL: http://127.0.0.1:4173
           AZAAD_EXPECTED_PRODUCTION_SHA: ${{ github.sha }}
           AZAAD_TEST_PASSWORD: ${{ secrets.AZAAD_E2E_FRONTDESK_PASSWORD }}
-        run: npx playwright test --workers=1 qa/browser-e2e.spec.mjs qa/admin-domain-runtime-e2e.spec.mjs qa/admin-domain-certification-matrix.spec.mjs qa/platform-control-plane.spec.mjs qa/responsive-ui.spec.mjs qa/public-language-media-e2e.spec.mjs qa/patient-portal-e2e.spec.mjs qa/booking-whatsapp-recovery.spec.mjs
+        run: npx playwright test --workers=1 qa/browser-e2e.spec.mjs qa/admin-domain-runtime-e2e.spec.mjs qa/platform-control-plane.spec.mjs qa/responsive-ui.spec.mjs qa/public-language-media-e2e.spec.mjs qa/patient-portal-e2e.spec.mjs qa/booking-whatsapp-recovery.spec.mjs
+
+      - name: Run privileged Admin domain certification against exact production artifact
+        if: github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+        env:
+          AZAAD_BASE_URL: https://azaad-clinic-website.vercel.app
+          AZAAD_EXPECTED_PRODUCTION_SHA: ${{ github.sha }}
+          AZAAD_TEST_USERNAME: ${{ secrets.AZAAD_E2E_ADMIN_USERNAME }}
+          AZAAD_TEST_PASSWORD: ${{ secrets.AZAAD_E2E_ADMIN_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$AZAAD_TEST_USERNAME" || -z "$AZAAD_TEST_PASSWORD" ]]; then
+            echo "::warning::Privileged Admin domain certification is NOT PROVEN: configure AZAAD_E2E_ADMIN_USERNAME and AZAAD_E2E_ADMIN_PASSWORD repository Actions secrets."
+            {
+              echo "### Privileged Admin domain certification: NOT PROVEN"
+              echo "The dedicated OWNER/ADMIN/MANAGER CI identity is not configured. The Frontdesk suite does not substitute for privileged-domain evidence."
+              echo "Required repository Actions secrets: AZAAD_E2E_ADMIN_USERNAME and AZAAD_E2E_ADMIN_PASSWORD."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          npx playwright test --workers=1 qa/admin-domain-certification-matrix.spec.mjs
+
+      - name: Run privileged Admin domain certification against exact checked-out build
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+        env:
+          AZAAD_BASE_URL: http://127.0.0.1:4173
+          AZAAD_EXPECTED_PRODUCTION_SHA: ${{ github.sha }}
+          AZAAD_TEST_USERNAME: ${{ secrets.AZAAD_E2E_ADMIN_USERNAME }}
+          AZAAD_TEST_PASSWORD: ${{ secrets.AZAAD_E2E_ADMIN_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$AZAAD_TEST_USERNAME" || -z "$AZAAD_TEST_PASSWORD" ]]; then
+            echo "::warning::Privileged Admin domain certification is NOT PROVEN: configure AZAAD_E2E_ADMIN_USERNAME and AZAAD_E2E_ADMIN_PASSWORD repository Actions secrets."
+            {
+              echo "### Privileged Admin domain certification: NOT PROVEN"
+              echo "The dedicated OWNER/ADMIN/MANAGER CI identity is not configured. The Frontdesk suite does not substitute for privileged-domain evidence."
+              echo "Required repository Actions secrets: AZAAD_E2E_ADMIN_USERNAME and AZAAD_E2E_ADMIN_PASSWORD."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          npx playwright test --workers=1 qa/admin-domain-certification-matrix.spec.mjs
 
       - name: Enforce Production Certification policy
         shell: bash
@@ -205,4 +247,4 @@ jobs:
           grep -Eiq 'evidence-gated|evidence-gating|certification' "$plan"
           echo 'Production Certification policy contract: PASS'
 
-# Certification trigger-only commit: runtime behavior unchanged; push path intentionally exercises exact-SHA production E2E.
+# Canonical Browser E2E keeps Frontdesk coverage separate from the privileged OWNER/ADMIN/MANAGER panel matrix. The privileged matrix is read-only; CRUD certification remains a separate fixture-backed gate.
