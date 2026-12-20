@@ -45,7 +45,7 @@
     const root=$('holidayList');if(!root)return;
     root.innerHTML=state.holidays.map(h=>'<div class="list-row"><div><strong>'+esc(h.name)+'</strong><div class="muted">'+esc(h.start_date)+' → '+esc(h.end_date)+' · '+esc(h.applies_to==='clinic'?(ar()?'العيادة بالكامل':'Whole clinic'):(state.doctors.find(d=>d.id===h.doctor_id)?.name||'Doctor'))+'</div></div><span>'+ (h.closed? (ar()?'مفعّل':'Active'):(ar()?'ملغى':'Cancelled'))+'</span>'+(canManage()&&h.closed?'<button type="button" class="btn btn-secondary" data-cancel-holiday="'+esc(h.id)+'">'+(ar()?'إلغاء الإغلاق':'Cancel closure')+'</button>':'')+'</div>').join('')||'<div class="empty">'+(ar()?'لا توجد عطلات مسجلة.':'No holidays recorded.')+'</div>';
     $('addHoliday')?.toggleAttribute('hidden',!canManage());
-    $('addHoliday')?.addEventListener('click',openHolidayForm,{once:true});
+    if($('addHoliday'))$('addHoliday').onclick=openHolidayForm;
     root.querySelectorAll('[data-cancel-holiday]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm(ar()?'سيتم إلغاء الإغلاق مع الاحتفاظ بسجله. متابعة؟':'Cancel this closure but retain its audit history?'))return;b.disabled=true;try{await mutate('CANCEL_HOLIDAY',{id:b.dataset.cancelHoliday});msg(ar()?'تم إلغاء الإغلاق.':'Closure cancelled.');await loadHolidays();}catch(e){msg(e.message);b.disabled=false;}}));
   }
   function openHolidayForm(){
@@ -61,7 +61,7 @@
     const root=$('hoursList');if(!root)return;const dayNames=days();
     root.innerHTML='<div class="items">'+dayNames.map((day,i)=>{const h=state.hours.find(x=>Number(x.weekday)===i)||{};return '<div class="list-row" data-hours-day="'+i+'"><strong>'+day+'</strong><label><input type="checkbox" data-field="enabled" '+(h.enabled===false?'':'checked')+'> '+(ar()?'مفتوح':'Open')+'</label><label>From <input type="time" data-field="start_time" value="'+esc(String(h.start_time||'10:00').slice(0,5))+'"></label><label>To <input type="time" data-field="end_time" value="'+esc(String(h.end_time||'22:00').slice(0,5))+'"></label><label>Break <input type="time" data-field="break_start" value="'+esc(String(h.break_start||'').slice(0,5))+'"></label><label>Break end <input type="time" data-field="break_end" value="'+esc(String(h.break_end||'').slice(0,5))+'"></label></div>';}).join('')+'</div>';
     $('saveHours')?.toggleAttribute('disabled',!canManage());
-    $('saveHours')?.addEventListener('click',async()=>{const button=$('saveHours');button.disabled=true;try{for(const row of root.querySelectorAll('[data-hours-day]')){const get=k=>row.querySelector('[data-field="'+k+'"]');await mutate('SAVE_HOURS',{weekday:Number(row.dataset.hoursDay),enabled:get('enabled').checked,start_time:get('start_time').value,end_time:get('end_time').value,break_start:get('break_start').value,break_end:get('break_end').value});}msg(ar()?'تم حفظ ساعات العمل لكل أيام الأسبوع.':'Clinic hours saved for all weekdays.');await loadHours();}catch(e){msg(e.message);}finally{button.disabled=!canManage();}},{once:true});
+    $('saveHours')?.addEventListener('click',async()=>{const button=$('saveHours');button.disabled=true;try{for(const row of root.querySelectorAll('[data-hours-day]')){const get=k=>row.querySelector('[data-field="'+k+'"]');await mutate('SAVE_HOURS',{weekday:Number(row.dataset.hoursDay),enabled:get('enabled').checked,start_time:get('start_time').value,end_time:get('end_time').value,break_start:get('break_start').value,break_end:get('break_end').value});}msg(ar()?'تم حفظ ساعات العمل لكل أيام الأسبوع.':'Clinic hours saved for all weekdays.');await loadHours();}catch(e){msg(e.message);}finally{button.disabled=!canManage();}});
   }
   const settingsFields=[['clinic_name','اسم العيادة'],['tagline','الوصف المختصر'],['tagline_en','Tagline (English)'],['phone','الهاتف'],['landline','الأرضي'],['email','البريد الإلكتروني'],['management_email','Management email'],['finance_email','Finance email'],['address','العنوان'],['whatsapp','WhatsApp'],['facebook_url','Facebook URL'],['linkedin_url','LinkedIn URL'],['instagram_url','Instagram URL'],['tiktok_url','TikTok URL'],['logo_url','Logo URL'],['hero_image_url','Hero image URL'],['slot_minutes','المدة الافتراضية للموعد (دقيقة)'],['booking_notice','تعليمات الحجز'],['booking_notice_en','Booking notice (English)'],['payment_instructions_ar','تعليمات الدفع بالعربية'],['payment_instructions_en','Payment instructions (English)']];
   async function loadSettings(){const b=await request('settings');state.settings=b.settings||{};renderSettings();}
@@ -74,7 +74,7 @@
   async function activate(panel){
     state.active=panel;
     try{
-      if(panel==='schedules'){await loadSchedules();const select=$('scheduleDoctor');if(select)select.addEventListener('change',renderSchedules);}
+      if(panel==='schedules'){await loadSchedules();const select=$('scheduleDoctor');if(select)select.onchange=renderSchedules;}
       if(panel==='holidays')await loadHolidays();
       if(panel==='hours')await loadHours();
       if(panel==='settings'){if(!canManage()){const root=$('settingsForm');if(root)root.textContent='forbidden';return;}await loadSettings();}
