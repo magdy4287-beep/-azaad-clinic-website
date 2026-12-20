@@ -16,6 +16,7 @@ on:
     paths:
       - "scripts/engineering-agent/**"
       - "qa/engineering-agent-core.test.py"
+      - "qa/engineering-agent-runner.test.py"
       - "qa/engineering-agent-safety-gate.py"
       - ".github/workflows/azaad-engineering-agent-gate.yml"
   workflow_dispatch:
