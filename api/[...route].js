@@ -29,6 +29,7 @@ const platform = {
   'facility-mode': '../server/api/platform-facility-mode.js',
   'ai-insights': '../server/api/platform-ai-insights.js',
   'clinical-ai-cockpit': '../server/api/platform-clinical-ai-cockpit.js',
+  'patient-assistant': '../server/api/platform-patient-assistant.js',
   'public-booking': '../server/api/public-booking.js',
   'admissions': '../server/api/admissions.js',
   'marketing': '../server/api/marketing.js',
