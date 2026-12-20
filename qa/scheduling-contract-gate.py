@@ -50,6 +50,7 @@ checks={
  "structured bank account fields are excluded from settings read and write": "bank_name" not in api[api.index("if(table==='settings')"):api.index("if(table==='waiting')")] and "bank_account_number" not in api[api.index("if(action==='SAVE_SETTINGS')"):api.index("if(action==='BOOK')" )],
  "payment instructions are redacted from settings audit snapshots": "to_jsonb(before)-'payment_instructions_ar'-'payment_instructions_en'" in api and "to_jsonb(saved)-'payment_instructions_ar'-'payment_instructions_en'" in api,
  "scheduling management uses same-origin Appwrite cookie API": "credentials:'include'" in management and "/api/admin-appointments?resource=scheduling" in management,
+ "scheduling management resolves only top-level admin navigation state": "document.querySelector('.admin-tree .tab.active')" in management and "document.querySelector('.tab.active')" not in management,
  "scheduling management has no browser database provider": "supabase" not in management.lower() and ".from(" not in management,
  "schedule and holiday changes are server audited": "DOCTOR_WEEKLY_SCHEDULE_SAVED" in api and "CLINIC_HOLIDAY_UPDATED" in api,
  "public slot availability reads clinic opening hours": "clinic_working_hours" in public_api and "clinicHoursRows" in public_api,
