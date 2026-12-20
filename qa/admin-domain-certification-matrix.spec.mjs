@@ -76,25 +76,29 @@ async function authenticate(page) {
 }
 
 test('privileged Admin identity can activate and render every current Admin navigation panel', async ({ page }) => {
+  const role = await authenticate(page);
   const errors = [];
   const networkFailures = [];
-  let activePanel = 'initial-load/authentication';
+  let activePanel = 'post-authentication/initial-state';
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   page.on('response', response => {
     if ([401, 403, 500, 502, 503].includes(response.status())) {
       const requestUrl = new URL(response.url());
+      const safeQueryKeys = ['resource','table','api','from','to','limit','action','feature','type','date'];
+      const query = Object.fromEntries(safeQueryKeys
+        .filter(key => requestUrl.searchParams.has(key))
+        .map(key => [key, requestUrl.searchParams.get(key)]));
       networkFailures.push({
         panel: activePanel,
         method: response.request().method(),
         status: response.status(),
         resourceType: response.request().resourceType(),
-        url: `${requestUrl.origin}${requestUrl.pathname}`
+        url: `${requestUrl.origin}${requestUrl.pathname}`,
+        query
       });
     }
   });
-
-  const role = await authenticate(page);
   await page.waitForTimeout(1000);
   const visiblePanels = await page.locator('.admin-tree .tab[data-panel]:visible').evaluateAll(nodes =>
     nodes.map(node => node.getAttribute('data-panel')).filter(Boolean)
