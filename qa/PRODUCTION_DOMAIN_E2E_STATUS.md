@@ -1,5 +1,16 @@
 # AZAAD Production Domain E2E Status
 
+## Latest mainline verification — PR #157
+
+- Latest mainline merge commit: `4a9670144f64e9978f12455ab8e5316dac0906e8` (PR #157, active-staff authorization enforcement across seven protected API identity lookups).
+- GitHub commit Check Runs: **25/25 completed successfully**.
+- Push-triggered workflow runs: **20 successful; 1 Clinical AI workflow run reported failure with zero jobs**, so that run provides no job-level test evidence and remains a separate CI investigation item.
+- GitHub Vercel commit status: **success** — “Deployment has completed” for this exact merge commit. The Vercel API detail endpoint was not accessible to the connected integration during this verification, so this records GitHub's deployment status rather than an independently inspected Vercel deployment record.
+- The seven-path `account_status='active'` correction is now merged; the previous PR #157 “unmerged/release blocker” wording below is superseded by this checkpoint.
+- Full-domain authenticated CRUD certification remains **NOT PROVEN**; the 19-panel navigation inventory and 28 hospital-level business domains remain distinct.
+
+
+
 ## Current exact-SHA checkpoint
 
 - Canonical branch: `main`
@@ -9,7 +20,7 @@
 - Privileged Admin matrix: **1 passed, 0 failed**. Dedicated privileged CI credentials were present and the test validated an OWNER/ADMIN/MANAGER role while activating/rendering all 19 current Admin navigation panels.
 - Full-domain authenticated data/CRUD certification remains **NOT PROVEN**. The matrix is read-only navigation/rendering evidence.
 
-- Cross-cutting security audit found seven Appwrite → Neon staff lookups that lacked the canonical `account_status='active'` requirement. PR #157 adds a fail-closed predicate to each path; its test-only red phase showed exactly 7 failures, and the updated Vercel build verifier reports 28/28 passed. The PR is still unmerged because the GitHub Vercel status context remains pending. This is a release blocker until the exact candidate is accepted and main is reverified.
+- Cross-cutting security audit found seven Appwrite → Neon staff lookups that lacked the canonical `account_status='active'` requirement. PR #157 adds a fail-closed predicate to each path; its test-only red phase showed exactly 7 failures, and the updated Vercel build verifier reports 28/28 passed. PR #157 has since merged as `4a9670144f64e9978f12455ab8e5316dac0906e8`. The exact merge commit has 25/25 successful GitHub Check Runs and a successful Vercel commit status (“Deployment has completed”).
 - Clinical-AI push workflow run #395 is reported failed with **zero jobs**. It supplies no job-level test evidence and is tracked separately from product-code test failures.
 
 ## Full-domain certification boundary
