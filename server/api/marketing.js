@@ -107,8 +107,12 @@ async function audit(sql, auth, action, entityType, entityId, details = {}) {
 }
 async function assertActiveChannels(sql, ids) {
   if (!ids.length) return true;
-  const rows = await sql`select id from public.clinic_marketing_channels
-    where id = any(${ids}::uuid[]) and active = true and archived_at is null`;
+  const ready = await channelSchemaReady(sql);
+  const rows = ready
+    ? await sql`select id from public.clinic_marketing_channels
+        where id = any(${ids}::uuid[]) and active = true and archived_at is null`
+    : await sql`select id from public.clinic_marketing_channels
+        where id = any(${ids}::uuid[]) and active = true`;
   return rows.length === ids.length;
 }
 async function channelSchemaReady(sql) {
@@ -335,8 +339,12 @@ async function manageChannel(res, sql, auth, action, input) {
   }
   if (action === 'set_channel_status') {
     if (typeof input.active !== 'boolean') return json(res, { error: 'active_boolean_required' }, 400);
-    const rows = await sql`update public.clinic_marketing_channels set active = ${input.active}, updated_at = now()
-      where id = ${id} and archived_at is null returning *`;
+    const ready = await channelSchemaReady(sql);
+    const rows = ready
+      ? await sql`update public.clinic_marketing_channels set active = ${input.active}, updated_at = now()
+          where id = ${id} and archived_at is null returning *`
+      : await sql`update public.clinic_marketing_channels set active = ${input.active}, updated_at = now()
+          where id = ${id} returning *`;
     if (!rows[0]) return json(res, { error: 'channel_not_found_or_archived' }, 404);
     await audit(sql, auth, input.active ? 'MARKETING_CHANNEL_ACTIVATED' : 'MARKETING_CHANNEL_DEACTIVATED', 'clinic_marketing_channels', id);
     return json(res, { channel: rows[0] });
