@@ -9,6 +9,8 @@ _ALLOWED_ROOT_CAUSES = {
 }
 _ALLOWED_STATUSES = {"fixed_and_verified", "mitigated", "blocked", "escalated"}
 _ALLOWED_OUTCOMES = {"passed", "failed", "skipped", "rolled_back"}
+_ALLOWED_STRATEGIES = {"minimal_patch", "alternate_implementation", "contract_alignment"}
+_ALLOWED_ROLLBACKS = {"none", "rollback_isolated_change", "stop_and_preserve_production_data", "stop_and_report", "keep_change"}
 _SHA = re.compile(r"^[0-9a-f]{7,40}$", re.I)
 
 
@@ -22,7 +24,7 @@ def build_report(incident: dict, diagnosis: dict, attempts: list, verification: 
     for attempt in attempts[:3]:
         outcome = attempt.get("outcome")
         safe_attempts.append({
-            "strategy": str(attempt.get("strategy", "unknown"))[:48],
+            "strategy": attempt.get("strategy") if attempt.get("strategy") in _ALLOWED_STRATEGIES else "unknown",
             "outcome": outcome if outcome in _ALLOWED_OUTCOMES else "skipped",
             "commit": attempt.get("commit") if isinstance(attempt.get("commit"), str) and _SHA.fullmatch(attempt["commit"]) else None,
         })
@@ -43,7 +45,7 @@ def build_report(incident: dict, diagnosis: dict, attempts: list, verification: 
         "root_cause_code": root_cause,
         "attempts": safe_attempts,
         "verification": safe_verification,
-        "rollback_action": str(rollback.get("action", "none"))[:48],
+        "rollback_action": rollback.get("action") if rollback.get("action") in _ALLOWED_ROLLBACKS else "none",
         "final_status": status,
         "human_approval_required": False,
     }
