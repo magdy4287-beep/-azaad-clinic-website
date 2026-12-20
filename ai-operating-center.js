@@ -78,7 +78,7 @@
     </div>`;
     document.querySelector('.admin').appendChild(host);
     const roles = document.getElementById('azaadAiRoles');
-    roles.innerHTML = ROLES.map(([id, icon, title, desc]) => `<article class="ai-role" data-ai-role="${id}"><div class="ai-icon">${icon}</div><div><h4>${esc(title)}</h4><p>${esc(desc)}</p><div class="ai-status">🟢 ${text('مساعد استشاري — موافقة بشرية مطلوبة','Advisory — human approval required')}</div></div></article>`).join('');
+    roles.innerHTML = ROLES.map(([id, icon, title, desc]) => `<article class="ai-role" data-ai-role="${id}"><div class="ai-icon">${icon}</div><div><h4>${esc(title)}</h4><p>${esc(desc)}</p><div class="ai-status">🟢 ${text('مساعد استشاري للقراءة فقط — لا ينفذ تغييرات','Read-only advisory — no actions executed')}</div></div></article>`).join('');
     document.getElementById('azaadAiRefresh').addEventListener('click', refresh);
     refresh();
   }
