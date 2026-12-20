@@ -1,13 +1,27 @@
 # AZAAD Production Domain E2E Status
 
+## Latest mainline verification — PR #157
+
+- Latest mainline merge commit: `4a9670144f64e9978f12455ab8e5316dac0906e8` (PR #157, active-staff authorization enforcement across seven protected API identity lookups).
+- GitHub commit Check Runs: **25/25 completed successfully**.
+- Push-triggered workflow runs: **20 successful; 1 Clinical AI workflow run reported failure with zero jobs**, so that run provides no job-level test evidence and remains a separate CI investigation item.
+- GitHub Vercel commit status: **success** — “Deployment has completed” for this exact merge commit. The Vercel API detail endpoint was not accessible to the connected integration during this verification, so this records GitHub's deployment status rather than an independently inspected Vercel deployment record.
+- The seven-path `account_status='active'` correction is now merged; the previous PR #157 “unmerged/release blocker” wording below is superseded by this checkpoint.
+- Full-domain authenticated CRUD certification remains **NOT PROVEN**; the 19-panel navigation inventory and 28 hospital-level business domains remain distinct.
+
+
+
 ## Current exact-SHA checkpoint
 
 - Canonical branch: `main`
-- Latest merged main SHA: `7596150e6e4f292701fd3d03ac8284b42fea3c01` (PR #153).
-- Production Browser E2E run #2634: **20 passed, 0 failed** against the exact production artifact for that SHA.
-- Production artifact SHA verification: **PASS** for `7596150e6e4f292701fd3d03ac8284b42fea3c01`.
-- The privileged Admin matrix step was reached but emitted **NOT PROVEN** because `AZAAD_E2E_ADMIN_USERNAME` and `AZAAD_E2E_ADMIN_PASSWORD` resolved to empty values; the 19-panel privileged matrix did not run.
-- The Production Certification Gate run for this push failed because its push-event branch treated QA/workflow-only changes as runtime-affecting despite successful exact-SHA Browser E2E evidence. A follow-up gate correction is being reviewed separately.
+- Latest merged main SHA: `e7363764d40bf44d3b8a2731b3752da38065721d` (PR #155).
+- Vercel production deployment: `dpl_7djGzxEej6mxagLf45KXjfFnH9kq`, **READY**, exact SHA match.
+- Production Browser E2E run #2649 (`50582322946`): **20 passed, 0 failed**.
+- Privileged Admin matrix: **1 passed, 0 failed**. Dedicated privileged CI credentials were present and the test validated an OWNER/ADMIN/MANAGER role while activating/rendering all 19 current Admin navigation panels.
+- Full-domain authenticated data/CRUD certification remains **NOT PROVEN**. The matrix is read-only navigation/rendering evidence.
+
+- Cross-cutting security audit found seven Appwrite → Neon staff lookups that lacked the canonical `account_status='active'` requirement. PR #157 adds a fail-closed predicate to each path; its test-only red phase showed exactly 7 failures, and the updated Vercel build verifier reports 28/28 passed. PR #157 has since merged as `4a9670144f64e9978f12455ab8e5316dac0906e8`. The exact merge commit has 25/25 successful GitHub Check Runs and a successful Vercel commit status (“Deployment has completed”).
+- Clinical-AI push workflow run #395 is reported failed with **zero jobs**. It supplies no job-level test evidence and is tracked separately from product-code test failures.
 
 ## Full-domain certification boundary
 
@@ -77,10 +91,10 @@ Each domain must prove, where applicable:
 
 ## Next gate
 
-1. Reconcile issue #89's 20-domain acceptance target with the 19 Admin panels and 28 hospital-level domains in the master map.
-2. Configure repository Actions secrets `AZAAD_E2E_ADMIN_USERNAME` and `AZAAD_E2E_ADMIN_PASSWORD` for a dedicated least-privilege OWNER/ADMIN/MANAGER test identity; never commit credentials.
-3. Run the 19-panel privileged read-only matrix against the exact production artifact.
-4. Map each panel to its real API/data boundary and add fixture-backed permitted CRUD tests only where isolated test fixtures and audit evidence exist.
-5. Keep production read checks separate from fixture-backed mutations and record exact-SHA evidence per domain.
+1. Build the source-backed 19-panel ownership map: runtime owner, API/resource, Neon data owner, server-side role policy, audit contract, and current evidence.
+2. Add authenticated read assertions and unauthenticated/wrong-role denial checks for each panel with a real API boundary.
+3. Resolve Finance, Marketing and Security panel ownership before wiring their placeholders; reuse existing canonical owners and avoid duplicate runtimes.
+4. Add CRUD only where isolated E2E fixtures exist and the audit trail can be verified. Do not mutate real production records.
+5. Run the expanded matrix against the exact candidate SHA and record the workflow/job evidence per panel.
 
 A green navigation test, registry entry, skipped test, or successful deployment is not proof of full-domain CRUD. Missing evidence remains **NOT PROVEN**.
