@@ -87,7 +87,7 @@ leaked_schedule = [marker for marker in forbidden_schedule_refs if marker in pub
 if leaked_schedule:
     raise SystemExit("public availability query crosses patient-data boundary: " + ", ".join(leaked_schedule))
 
-for forbidden in ("fetch(", "GEMINI_API_KEY", "generativelanguage.googleapis.com", "clinic_patients", "clinic_invoices", "clinic_payments", "patient_id", "invoice_id"):
+for forbidden in ("import ", "require(", "fetch(", "process.env", "node:", "http.", "https.", "XMLHttpRequest", "WebSocket", "GEMINI_API_KEY", "generativelanguage.googleapis.com", "clinic_patients", "clinic_invoices", "clinic_payments", "patient_id", "invoice_id"):
     if forbidden in public_answer:
         raise SystemExit("patient assistant public answer must remain deterministic and public-only: " + forbidden)
 
