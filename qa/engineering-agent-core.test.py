@@ -149,13 +149,14 @@ class PatchPolicyTests(unittest.TestCase):
     def new_file_patch(self, path, body="@@ -0,0 +1 @@\n+new\n"):
         return f"diff --git a/{path} b/{path}\nnew file mode 100644\n--- /dev/null\n+++ b/{path}\n" + body
 
-    def test_allows_small_reversible_ai_patch_and_new_qa_test(self):
-        result = validate_patch(self.patch("server/ai/provider-adapter.js") + self.new_file_patch("qa/provider.test.js"))
+    def test_allows_small_reversible_ai_patch_and_exact_contract_document(self):
+        result = validate_patch(self.patch("server/ai/provider-adapter.js") + self.patch("docs/AZAAD_AI_OPERATING_SYSTEM_2026-08-15.md"))
         self.assertTrue(result["allowed"])
         self.assertEqual(result["file_count"], 2)
 
-    def test_rejects_existing_test_and_gate_modifications(self):
+    def test_rejects_all_qa_file_changes(self):
         self.assertFalse(validate_patch(self.patch("qa/existing.test.js"))["allowed"])
+        self.assertFalse(validate_patch(self.new_file_patch("qa/new.test.py"))["allowed"])
         self.assertFalse(validate_patch(self.new_file_patch("qa/ai-operating-system-gate.py"))["allowed"])
 
     def test_rejects_auth_rbac_patient_and_production_data_paths(self):
