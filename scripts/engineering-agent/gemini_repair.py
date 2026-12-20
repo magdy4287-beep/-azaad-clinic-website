@@ -97,6 +97,8 @@ def generate_patch(incident: dict, files: dict[str, str], strategy: str, env=Non
         validation = validate_patch(parsed["patch"])
         if not validation["allowed"]:
             return {"status": "rejected", "reason": validation["reason"]}
+        if not set(validation["paths"]).issubset(set(safe_files)):
+            return {"status": "rejected", "reason": "patch_path_not_in_provided_context"}
         summary = sanitize_text(parsed["summary"], 300)
         if not summary:
             return {"status": "invalid_output", "reason": "empty_summary"}
