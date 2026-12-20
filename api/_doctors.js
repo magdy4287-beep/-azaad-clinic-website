@@ -20,7 +20,7 @@ function cookieValue(req) {
 
 async function authorize(req) {
   const secret = cookieValue(req);
-  const endpoint = String(process.env.APPWRITE_ENDPOINT || '').replace(/\\/$/, '');
+  const endpoint = String(process.env.APPWRITE_ENDPOINT || '').replace(/[/]$/, '');
   const project = String(process.env.APPWRITE_PROJECT_ID || '').trim();
   const databaseUrl = String(process.env.DATABASE_URL || '').trim();
   if (!secret || !endpoint || !project || !databaseUrl) return null;
