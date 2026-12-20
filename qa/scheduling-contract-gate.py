@@ -45,6 +45,7 @@ checks={
  "management runtime is lazily registered": "admin-scheduling-management.js" in lazy,
  "weekly schedule writes have privileged server role gate": "SAVE_SCHEDULE" in api and "OWNER" in api and "DOCTOR_WEEKLY_SCHEDULE_SAVED" in api,
  "dated exceptions support audited upsert": "SAVE_OVERRIDE" in api and "DOCTOR_SCHEDULE_OVERRIDE_SAVED" in api and "clinic_audit_events" in api,
+ "existing dated exceptions can be edited from the management UI": "data-edit-override" in management and "renderOverrideForm(doctorId,existing)" in management,
  "date validator uses a real digit pattern": r"/^\d{4}-\d{2}-\d{2}$/" in api,
  "time validator uses a real digit pattern": r"/^(\d{2}):(\d{2})(?::\d{2})?$/" in api,
  "clinic holidays support scoped read and audited create/update": "if(table==='holidays')" in api and "SAVE_HOLIDAY" in api and "CLINIC_HOLIDAY_CREATED" in api,
