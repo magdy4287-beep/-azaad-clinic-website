@@ -21,6 +21,8 @@ checks={
  "doctor schedule rows are server-scoped": "doctor_id=${doctorScope}::uuid" in api,
  "doctor waiting list is server-scoped": "preferred_doctor_id=${doctorScope}::uuid" in api and "any(alternative_doctor_ids)" in api,
  "doctor patient search is denied server-side": "if(identity.role==='DOCTOR')return json(res,{error:'forbidden'},403)" in api,
+ "doctor patient 360 API access is denied without row-level contract": "if(api==='patients' || api==='patient'){if(identity.role==='DOCTOR')return json(res,{error:'forbidden'},403)" in api,
+ "doctor mutation controls are hidden in scheduling UI": "const canMutate=['OWNER','ADMIN','MANAGER','SECRETARY','RECEPTION']" in schedule and "${canMutate?" in schedule,
  "doctor write actions remain denied": "['OWNER','ADMIN','MANAGER','SECRETARY','RECEPTION'].includes(identity.role)" in api,
  "waiting list reads use real database statuses": "status in ('pending','contacted')" in api,
  "waiting list creation uses allowed status": "'pending',${Number(pos[0].position)},'admin',now()" in api,
