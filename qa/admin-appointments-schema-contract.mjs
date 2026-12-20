@@ -18,6 +18,7 @@ for (const [label, source, needle] of [
   if (!source.includes(needle)) throw new Error(`FAIL-CLOSED: missing Calendar contract: ${label}`);
 }
 
+const apiSource = await readFile(new URL('../api/_admin-appointments.js', import.meta.url), 'utf8');
 for (const [label, needle] of [
   ['admin appointments offset pagination', 'requestedOffset'],
   ['admin appointments has-more metadata', 'has_more:hasMore'],
@@ -26,7 +27,7 @@ for (const [label, needle] of [
   if (!apiSource.includes(needle)) throw new Error(`FAIL-CLOSED: missing Admin API pagination contract: ${label}`);
 }
 
-const apiSource = await readFile(new URL('../api/_admin-appointments.js', import.meta.url), 'utf8');
+
 for (const [label, needle] of [
   ['active staff account boundary', "and account_status='active'"],
   ['required waiting-list date validation', 'if(!patientId||!body.service_id||!body.requested_date)'],
