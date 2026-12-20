@@ -1,0 +1,36 @@
+name: AZAAD Autonomous Engineering Core Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/engineering-agent/**"
+      - "qa/engineering-agent-core.test.py"
+      - "qa/engineering-agent-safety-gate.py"
+      - ".github/workflows/azaad-engineering-agent-gate.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/engineering-agent/**"
+      - "qa/engineering-agent-core.test.py"
+      - "qa/engineering-agent-safety-gate.py"
+      - ".github/workflows/azaad-engineering-agent-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  autonomous-engineering-core:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run autonomous engineering policy tests
+        run: python3 qa/engineering-agent-core.test.py
+      - name: Run autonomous engineering static safety gate
+        run: python3 qa/engineering-agent-safety-gate.py
+      - name: Compile engineering agent modules
+        run: python3 -m py_compile scripts/engineering-agent/*.py
