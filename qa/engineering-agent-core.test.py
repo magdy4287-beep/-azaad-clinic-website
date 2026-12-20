@@ -140,13 +140,13 @@ class DiagnosticsAndReportTests(unittest.TestCase):
 
 
 class PatchPolicyTests(unittest.TestCase):
-    def patch(self, path, body="@@ -1 +1 @@\\n-old\\n+new\\n", old_path=None, new_path=None):
+    def patch(self, path, body="@@ -1 +1 @@\n-old\n+new\n", old_path=None, new_path=None):
         old_path = old_path or path
         new_path = new_path or path
-        return f"diff --git a/{old_path} b/{new_path}\\n--- a/{old_path}\\n+++ b/{new_path}\\n" + body
+        return f"diff --git a/{old_path} b/{new_path}\n--- a/{old_path}\n+++ b/{new_path}\n" + body
 
-    def new_file_patch(self, path, body="@@ -0,0 +1 @@\\n+new\\n"):
-        return f"diff --git a/{path} b/{path}\\nnew file mode 100644\\n--- /dev/null\\n+++ b/{path}\\n" + body
+    def new_file_patch(self, path, body="@@ -0,0 +1 @@\n+new\n"):
+        return f"diff --git a/{path} b/{path}\nnew file mode 100644\n--- /dev/null\n+++ b/{path}\n" + body
 
     def test_allows_small_reversible_ai_patch_and_new_qa_test(self):
         result = validate_patch(self.patch("server/ai/provider-adapter.js") + self.new_file_patch("qa/provider.test.js"))
@@ -168,21 +168,21 @@ class PatchPolicyTests(unittest.TestCase):
         self.assertFalse(validate_patch(self.patch("qa/a.py", old_path="qa/a.py", new_path="docs/b.md"))["allowed"])
 
     def test_rejects_deletions_renames_binary_and_secret_material(self):
-        deletion = "diff --git a/qa/a.py b/qa/a.py\\n--- a/qa/a.py\\n+++ /dev/null\\n@@ -1 +0,0 @@\\n-secret\\n"
-        rename = "diff --git a/qa/a.py b/qa/b.py\\nsimilarity index 100%\\nrename from qa/a.py\\nrename to qa/b.py\\n"
-        binary = "diff --git a/qa/a.bin b/qa/a.bin\\nGIT binary patch\\n"
-        secret = self.patch("server/ai/provider-adapter.js", "@@ -1 +1 @@\\n-old\\n+AIza0123456789012345678901234567890123\\n")
+        deletion = "diff --git a/qa/a.py b/qa/a.py\n--- a/qa/a.py\n+++ /dev/null\n@@ -1 +0,0 @@\n-secret\n"
+        rename = "diff --git a/qa/a.py b/qa/b.py\nsimilarity index 100%\nrename from qa/a.py\nrename to qa/b.py\n"
+        binary = "diff --git a/qa/a.bin b/qa/a.bin\nGIT binary patch\n"
+        secret = self.patch("server/ai/provider-adapter.js", "@@ -1 +1 @@\n-old\n+AIza0123456789012345678901234567890123\n")
         for candidate in (deletion, rename, binary, secret):
             self.assertFalse(validate_patch(candidate)["allowed"])
 
     def test_rejects_more_than_five_files_or_oversized_patch(self):
         too_many = "".join(self.new_file_patch(f"qa/test-{i}.py") for i in range(6))
-        too_large = self.new_file_patch("qa/test.py", "@@ -0,0 +1 @@\\n+" + ("x" * 70000) + "\\n")
+        too_large = self.new_file_patch("qa/test.py", "@@ -0,0 +1 @@\n+" + ("x" * 70000) + "\n")
         self.assertFalse(validate_patch(too_many)["allowed"])
         self.assertFalse(validate_patch(too_large)["allowed"])
 
     def test_rejects_empty_or_malformed_patch(self):
-        self.assertFalse(validate_patch(""))["allowed"])
+        self.assertFalse(validate_patch("")["allowed"])
         self.assertFalse(validate_patch("not a git diff")["allowed"])
 
 
