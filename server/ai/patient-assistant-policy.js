@@ -1,0 +1,52 @@
+const PRIVATE_DOCUMENT_PATTERNS = [
+  {
+    reason: 'medical_record',
+    patterns: [
+      /\bmedical\s+(?:record|records|report|history|file)\b/i,
+      /\bpatient\s+(?:record|records|file|history)\b/i,
+      /\bclinical\s+(?:record|notes|history)\b/i,
+      /\bmedical\s+certificate\b/i,
+      /سجل\s*طبي|ملف\s*طبي|تقرير\s*طبي|التاريخ\s*المرضي|الملف\s*الطبي|الشهادة\s*الطبية/i,
+    ],
+    message: {
+      ar: 'لا يمكن لمساعد الذكاء الاصطناعي عرض السجلات أو التقارير الطبية أو إرسالها. يمكن للمريض طلبها واستلامها داخل العيادة فقط بعد التحقق من هويته.',
+      en: 'The AI assistant cannot display or send medical records or reports. Patients can request and receive them in person at the clinic after identity verification.',
+    },
+  },
+  {
+    reason: 'invoice',
+    patterns: [
+      /\b(invoice|invoices|bill|bills|receipt|receipts|payment\s+statement)\b/i,
+      /فاتورة|فواتير|إيصال|ايصال|كشف\s*حساب|بيان\s*مدفوعات/i,
+    ],
+    message: {
+      ar: 'لا يمكن لمساعد الذكاء الاصطناعي عرض الفواتير أو إرسال نسخ منها. يمكن للمريض طلب الفاتورة واستلامها داخل العيادة فقط بعد التحقق من هويته.',
+      en: 'The AI assistant cannot display or send invoices or copies. Patients can request and receive invoices in person at the clinic after identity verification.',
+    },
+  },
+];
+
+export function classifyPatientAssistantRequest(input) {
+  const message = String(input ?? '').normalize('NFKC').trim();
+  if (!message) return { allowed: false, reason: 'empty_request' };
+
+  for (const rule of PRIVATE_DOCUMENT_PATTERNS) {
+    if (rule.patterns.some((pattern) => pattern.test(message))) {
+      return {
+        allowed: false,
+        reason: rule.reason,
+        in_clinic_only: true,
+        patient_record_lookup: false,
+        invoice_lookup: false,
+        message: rule.message,
+      };
+    }
+  }
+
+  return {
+    allowed: true,
+    reason: 'public_information_only',
+    patient_record_lookup: false,
+    invoice_lookup: false,
+  };
+}
