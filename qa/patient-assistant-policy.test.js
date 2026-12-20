@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { classifyPatientAssistantRequest } from '../server/ai/patient-assistant-policy.js';
 
 test('medical-record requests are refused and directed to in-clinic collection', () => {
-  for (const message of ['Please send my medical report', 'أريد نسخة من السجل الطبي']) {
+  for (const message of ['Please send my medical report', 'أريد نسخة من السجل الطبي', 'أريد ملفي', 'أرسل نتائج التحاليل']) {
     const result = classifyPatientAssistantRequest(message);
     assert.equal(result.allowed, false);
     assert.equal(result.reason, 'medical_record');
@@ -15,7 +15,7 @@ test('medical-record requests are refused and directed to in-clinic collection',
 });
 
 test('invoice requests are refused and directed to in-clinic collection', () => {
-  for (const message of ['Email me my latest invoice', 'أرسل لي الفاتورة']) {
+  for (const message of ['Email me my latest invoice', 'أرسل لي الفاتورة', 'أرسل فاتورتي']) {
     const result = classifyPatientAssistantRequest(message);
     assert.equal(result.allowed, false);
     assert.equal(result.reason, 'invoice');
