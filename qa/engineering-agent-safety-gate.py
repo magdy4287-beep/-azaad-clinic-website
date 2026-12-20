@@ -14,6 +14,9 @@ FILES = {
     "patch_policy": ROOT / "scripts/engineering-agent/patch_policy.py",
     "event_policy": ROOT / "scripts/engineering-agent/event_policy.py",
     "gemini_repair": ROOT / "scripts/engineering-agent/gemini_repair.py",
+    "runner": ROOT / "scripts/engineering-agent/runner.py",
+    "repair_workflow": ROOT / ".github/workflows/azaad-autonomous-repair.yml",
+    "workflow_registry": ROOT / "docs/AZAAD_WORKFLOW_OWNERSHIP_REGISTRY.md",
 }
 for name, path in FILES.items():
     if not path.exists():
@@ -28,6 +31,9 @@ report = FILES["report"].read_text(encoding="utf-8")
 patch_policy = FILES["patch_policy"].read_text(encoding="utf-8")
 event_policy = FILES["event_policy"].read_text(encoding="utf-8")
 gemini_repair = FILES["gemini_repair"].read_text(encoding="utf-8")
+runner = FILES["runner"].read_text(encoding="utf-8")
+repair_workflow = FILES["repair_workflow"].read_text(encoding="utf-8")
+workflow_registry = FILES["workflow_registry"].read_text(encoding="utf-8")
 
 checks = {
     "bounded three-strategy retry": "DEFAULT_MAX_ATTEMPTS = 3" in retry,
@@ -50,6 +56,13 @@ checks = {
     "repair provider excludes raw logs and errors": "error_message" not in gemini_repair and "raw logs" in gemini_repair,
     "repair provider validates patches": 'validate_patch(parsed["patch"])' in gemini_repair,
     "repair provider context is allowlisted": "ALLOWED_CONTEXT_FILES" in gemini_repair,
+    "runner uses a 30-minute bounded cycle": "CYCLE_BUDGET_SECONDS = 30 * 60" in runner,
+    "runner uses fixed argv without shell": "shell=False" in runner and "shell=True" not in runner,
+    "runner reads job metadata, not raw logs": "jobs?per_page=100" in runner and "/logs" not in runner,
+    "runner uses automatic merge without reviewers": '"gh", "pr", "merge", "--auto", "--squash"' in runner and "No human reviewer was requested." in runner and "gh pr review" not in runner,
+    "workflow is main-only and permission-scoped": "workflow_run:" in repair_workflow and "branches: [main]" in repair_workflow and "actions: read" in repair_workflow and "contents: write" in repair_workflow and "pull-requests: write" in repair_workflow,
+    "workflow has no production credentials": all(name not in repair_workflow for name in ("DATABASE_URL", "NEON_API_KEY", "APPWRITE_API_KEY", "VERCEL_TOKEN")),
+    "executor is registered in canonical workflow inventory": "`azaad-autonomous-repair.yml`" in workflow_registry,
 }
 missing = [name for name, passed in checks.items() if not passed]
 if missing:
