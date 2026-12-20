@@ -33,7 +33,8 @@ else:
             FAILURES.append('vercel.json must declare explicit function entrypoints')
         else:
             for pattern in functions:
-                matches = sorted(ROOT.glob(pattern))
+                exact = ROOT / pattern
+                matches = [exact] if exact.is_file() else sorted(ROOT.glob(pattern))
                 if not matches:
                     FAILURES.append(f'vercel.json function entrypoint pattern has no files: {pattern}')
                 entrypoints.extend(matches)
