@@ -38,8 +38,18 @@ export function extractAvailabilityRequest(message, context) {
   if (!date) return null;
   const dateValue = new Date(date + 'T00:00:00Z');
   if (Number.isNaN(dateValue.getTime()) || dateValue.toISOString().slice(0, 10) !== date) return null;
-  const doctor = (context?.doctors || []).find((item) => [item.name, item.name_en].some((name) => { const n = normalize(name); return n && value.includes(n); }));
-  const service = (context?.services || []).find((item) => [item.name, item.name_en].some((name) => { const n = normalize(name); return n && value.includes(n); }));
+  const matchPublicEntity = (items) => {
+    const matches = (items || []).flatMap((item) => [item.name, item.name_en]
+      .map((name) => normalize(name).replace(/^(?:dr|doctor|دكتور|الدكتور|د)\\s+/, ''))
+      .filter((name) => name && value.includes(name))
+      .map((name) => ({ item, length: name.length })));
+    if (!matches.length) return null;
+    const longest = Math.max(...matches.map((match) => match.length));
+    const best = new Set(matches.filter((match) => match.length === longest).map((match) => match.item));
+    return best.size === 1 ? [...best][0] : null;
+  };
+  const doctor = matchPublicEntity(context?.doctors);
+  const service = matchPublicEntity(context?.services);
   if (!doctor || !service) return null;
   return { doctorId: doctor.id, serviceId: service.id, date, mode: 'clinic' };
 }
