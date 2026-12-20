@@ -72,7 +72,10 @@ def generate_patch(incident: dict, files: dict[str, str], strategy: str, env=Non
     }
     request = Request(
         ENDPOINT,
-        data=json.dumps({\n            "contents": [{"role": "user", "parts": [{"text": json.dumps(prompt, ensure_ascii=False)}]}],\n            "generationConfig": {"responseMimeType": "application/json"},\n        }).encode("utf-8"),
+        data=json.dumps({
+            "contents": [{"role": "user", "parts": [{"text": json.dumps(prompt, ensure_ascii=False)}]}],
+            "generationConfig": {"responseMimeType": "application/json"},
+        }).encode("utf-8"),
         headers={
             "content-type": "application/json",
             "x-goog-api-key": str(environment["GEMINI_API_KEY"]).strip(),
