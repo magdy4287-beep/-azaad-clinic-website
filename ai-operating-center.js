@@ -26,7 +26,7 @@
 
   async function insights() {
     try {
-      const response = await fetch(FUNCTION, {
+      const response = await fetch(FUNCTION + '?locale=' + (english() ? 'en' : 'ar'), {
         method: 'GET',
         credentials: 'include',
         cache: 'no-store',
@@ -94,7 +94,7 @@
       box.innerHTML = `<div class="ai-empty">🟢 ${text('لا توجد رؤى جديدة. التشغيل الأساسي مستمر بدون AI.','No new insights. Core operations continue without AI.')}</div>`;
       return;
     }
-    box.innerHTML = list.slice(0, 20).map(item => `<article class="ai-insight"><b>🧠 ${esc(item.title_en || item.title_ar || item.title || 'Smart Insight')}</b><div class="muted">${esc(english() ? (item.summary_en || item.summary_ar || '') : (item.summary_ar || item.summary_en || ''))}</div><div>💡 ${esc(english() ? (item.recommendation_en || item.recommendation_ar || '') : (item.recommendation_ar || item.recommendation_en || ''))}</div><small class="muted">${esc(item.severity || item.priority || 'info')}</small></article>`).join('');
+    box.innerHTML = list.slice(0, 20).map(item => `<article class="ai-insight"><b>🧠 ${esc(english() ? (item.title_en || item.title_ar || item.title || 'Smart Insight') : (item.title_ar || item.title_en || item.title || 'رؤية ذكية'))}</b><div class="muted">${esc(english() ? (item.summary_en || item.summary_ar || '') : (item.summary_ar || item.summary_en || ''))}</div><div>💡 ${esc(english() ? (item.recommendation_en || item.recommendation_ar || '') : (item.recommendation_ar || item.recommendation_en || ''))}</div><small class="muted">${esc(item.severity || item.priority || 'info')}</small></article>`).join('');
   }
 
   function boot() {
