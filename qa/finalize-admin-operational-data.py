@@ -44,13 +44,17 @@ load_replacement = '''async function loadBookings() {
   if (!requirePermission("bookings.view")) return;
   if (state.loadingBookings) return;
   state.loadingBookings = true;
-
   try {
     if (!state.session?.access_token) throw new Error("جلسة الإدارة غير صالحة.");
-
-    const response = await fetch(
-      "/api/admin-appointments?from=2000-01-01&to=2100-12-31&limit=500",
-      {
+    const collected = [];
+    const pageSize = 500;
+    let offset = 0;
+    let hasMore = true;
+    let pages = 0;
+    while (hasMore) {
+      if (++pages > 1000) throw new Error("تجاوز تحميل الحجوزات الحد الآمن للصفحات.");
+      const url = "/api/admin-appointments?from=2000-01-01&to=2100-12-31&limit=" + pageSize + "&offset=" + offset;
+      const response = await fetch(url, {
         method: "GET",
         credentials: "include",
         cache: "no-store",
@@ -58,14 +62,19 @@ load_replacement = '''async function loadBookings() {
           Authorization: `Bearer ${state.session.access_token}`,
           Accept: "application/json"
         }
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error || "تعذر تحميل الحجوزات التشغيلية.");
+      const page = Array.isArray(payload?.appointments) ? payload.appointments : [];
+      collected.push(...page);
+      hasMore = payload?.has_more === true;
+      const nextOffset = Number(payload?.next_offset);
+      if (hasMore && (!Number.isInteger(nextOffset) || nextOffset <= offset || page.length === 0)) {
+        throw new Error("استجابة ترقيم صفحات الحجوزات غير صالحة.");
       }
-    );
-
-    let payload = null;
-    try { payload = await response.json(); } catch { payload = null; }
-    if (!response.ok) throw new Error(payload?.error || "تعذر تحميل الحجوزات التشغيلية.");
-
-    state.bookings = Array.isArray(payload?.appointments) ? payload.appointments : [];
+      offset = hasMore ? nextOffset : offset + page.length;
+    }
+    state.bookings = collected;
     renderBookings();
     updateStatistics();
     refreshCommandCenter();
@@ -81,7 +90,7 @@ load_replacement = '''async function loadBookings() {
 }
 
 /* ============================================================
-   STATUS'''
+   STATUS
 if not load_pattern.search(text):
     raise SystemExit("Canonical loadBookings function not found; refusing unsafe rewrite")
 text = load_pattern.sub(load_replacement, text, count=1)
