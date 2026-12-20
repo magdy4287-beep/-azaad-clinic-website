@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "engineering-agent"))
 
 from event_policy import evaluate_workflow_event, select_context_files, repair_branch_name
+from gemini_repair import generate_patch
 
 
 def event(**overrides):
@@ -68,6 +69,83 @@ class WorkflowEventPolicyTests(unittest.TestCase):
         self.assertTrue(one.startswith("ai-repair/"))
         self.assertLessEqual(len(one), 40)
 
+
+
+class FakeResponse:
+    def __init__(self, payload):
+        self.payload = payload
+    def __enter__(self):
+        return self
+    def __exit__(self, *args):
+        return False
+    def read(self):
+        import json
+        return json.dumps(self.payload).encode("utf-8")
+
+
+class GeminiRepairAdapterTests(unittest.TestCase):
+    def enabled_env(self):
+        return {
+            "GEMINI_API_KEY": "fake-test-key",
+            "GEMINI_AI_ENABLED": "true",
+            "GEMINI_FREE_TIER_CONFIRMED": "true",
+            "GEMINI_BILLING_DISABLED": "true",
+        }
+
+    def test_disabled_without_explicit_free_tier_guards(self):
+        calls = []
+        result = generate_patch(
+            {"workflow": "Azaad AI Operating System Gate", "failed_step": "Validate Gemini provider privacy and free-tier boundary"},
+            {"server/ai/provider-adapter.js": "export const x = 1;"},
+            "minimal_patch",
+            env={"GEMINI_API_KEY": "fake-test-key"},
+            opener=lambda *args, **kwargs: calls.append(args),
+        )
+        self.assertEqual(result["status"], "disabled")
+        self.assertEqual(calls, [])
+
+    def test_sends_only_allowlisted_code_and_safe_incident_metadata(self):
+        patch_text = "diff --git a/server/ai/provider-adapter.js b/server/ai/provider-adapter.js\\n--- a/server/ai/provider-adapter.js\\n+++ b/server/ai/provider-adapter.js\\n@@ -1 +1 @@\\n-old\\n+new\\n"
+        payload = {"steps": [{"type": "model_output", "content": [{"type": "text", "text": __import__("json").dumps({"patch": patch_text, "summary": "Corrects a bounded provider response validation issue."})}]}]}
+        captured = {}
+        def opener(request, timeout):
+            captured["url"] = request.full_url
+            captured["headers"] = dict(request.header_items())
+            captured["body"] = request.data.decode("utf-8")
+            return FakeResponse(payload)
+        result = generate_patch(
+            {"workflow": "Azaad AI Operating System Gate", "failed_step": "Validate Gemini provider privacy and free-tier boundary", "error_message": "patient Jane Doe"},
+            {"server/ai/provider-adapter.js": "export const safe = true;"},
+            "minimal_patch",
+            env=self.enabled_env(),
+            opener=opener,
+        )
+        self.assertEqual(result["status"], "ready")
+        self.assertEqual(result["patch"], patch_text)
+        self.assertIn("generativelanguage.googleapis.com/v1beta/interactions", captured["url"])
+        self.assertNotIn("patient Jane Doe", captured["body"])
+        self.assertNotIn("error_message", captured["body"])
+        self.assertIn("x-goog-api-key", {key.lower() for key in captured["headers"]})
+
+    def test_rejects_unsafe_patch_and_provider_failures(self):
+        unsafe_patch = "diff --git a/server/api/platform-ai-insights.js b/server/api/platform-ai-insights.js\\n--- a/server/api/platform-ai-insights.js\\n+++ b/server/api/platform-ai-insights.js\\n@@ -1 +1 @@\\n-old\\n+new\\n"
+        payload = {"steps": [{"type": "model_output", "content": [{"type": "text", "text": __import__("json").dumps({"patch": unsafe_patch, "summary": "A bounded repair."})}]}]}
+        result = generate_patch(
+            {"workflow": "Azaad AI Operating System Gate", "failed_step": "Validate Gemini provider privacy and free-tier boundary"},
+            {"server/ai/provider-adapter.js": "export const safe = true;"},
+            "minimal_patch",
+            env=self.enabled_env(),
+            opener=lambda *args, **kwargs: FakeResponse(payload),
+        )
+        self.assertEqual(result["status"], "rejected")
+        failed = generate_patch(
+            {"workflow": "Azaad AI Operating System Gate", "failed_step": "Validate Gemini provider privacy and free-tier boundary"},
+            {"server/ai/provider-adapter.js": "export const safe = true;"},
+            "minimal_patch",
+            env=self.enabled_env(),
+            opener=lambda *args, **kwargs: (_ for _ in ()).throw(OSError("provider offline")),
+        )
+        self.assertEqual(failed["status"], "unavailable")
 
 if __name__ == "__main__":
     unittest.main()
