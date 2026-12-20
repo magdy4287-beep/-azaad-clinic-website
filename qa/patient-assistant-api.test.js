@@ -44,7 +44,16 @@ test('patient assistant refuses medical-record requests without loading clinic d
   assert.equal('record' in result.parsed, false);
 });
 
-test('patient assistant refuses clinical advice without loading clinic data', async () => {\n  let loads = 0;\n  const result = await invoke('ما تشخيص حالتي؟', 'ar', { loadPublicContext: async () => { loads++; return publicContext; } });\n  assert.equal(result.parsed.allowed, false);\n  assert.equal(result.parsed.reason, 'clinical_advice');\n  assert.equal(loads, 0);\n  assert.match(result.parsed.message, /لا يقدم مساعد العيادة تشخيصًا/);\n});\n\ntest('patient assistant refuses invoice requests without loading clinic data', async () => {
+test('patient assistant refuses clinical advice without loading clinic data', async () => {
+  let loads = 0;
+  const result = await invoke('ما تشخيص حالتي؟', 'ar', { loadPublicContext: async () => { loads++; return publicContext; } });
+  assert.equal(result.parsed.allowed, false);
+  assert.equal(result.parsed.reason, 'clinical_advice');
+  assert.equal(loads, 0);
+  assert.match(result.parsed.message, /لا يقدم مساعد العيادة تشخيصًا/);
+});
+
+test('patient assistant refuses invoice requests without loading clinic data', async () => {
   let loads = 0;
   const result = await invoke('Please email my invoice', 'en', { loadPublicContext: async () => { loads++; return publicContext; } });
   assert.equal(result.statusCode, 200);
