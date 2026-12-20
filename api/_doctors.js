@@ -69,7 +69,8 @@ function doctorPayload(body = {}) {
   const active = body.active === undefined ? true : body.active === true;
   if (!name) return { error: 'name_required' };
   if (name.length > 200 || title.length > 200 || bio.length > 10000 || (nameEn && nameEn.length > 200) || (titleEn && titleEn.length > 200) || (bioEn && bioEn.length > 10000)) return { error: 'doctor_field_too_long' };
-  if (imageUrl && !(imageUrl.startsWith('/') && !imageUrl.startsWith('//')) && !/^https?:\\/\\//i.test(imageUrl)) return { error: 'invalid_image_url' };
+  const safeImageUrl = (imageUrl.startsWith('/') && !imageUrl.startsWith('//')) || imageUrl.toLowerCase().startsWith('https://') || imageUrl.toLowerCase().startsWith('http://');
+  if (imageUrl && !safeImageUrl) return { error: 'invalid_image_url' };
   if (imageUrl.length > 2048) return { error: 'image_url_too_long' };
   if (services.length > 100 || services.some(value => value.length > 200)) return { error: 'invalid_services' };
   if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 100000) return { error: 'invalid_sort_order' };
