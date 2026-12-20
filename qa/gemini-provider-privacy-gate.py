@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static privacy and free-tier contract for the optional Gemini adapter."""
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 ADAPTER = ROOT / "server/ai/provider-adapter.js"
@@ -34,6 +35,10 @@ missing = [name for name, marker in required.items() if marker not in adapter]
 if missing:
     raise SystemExit("Gemini provider gate failed: " + ", ".join(missing))
 
+urls = re.findall(r"https?://[^\\s'\\\"]+", adapter)
+if urls != ["https://generativelanguage.googleapis.com/v1beta/interactions"] or adapter.count("fetchImpl(") != 1:
+    raise SystemExit("Gemini adapter may call only the single approved Google Interactions endpoint")
+
 if "generateAggregateNarrative({metrics:{total,byStatus:normalizedStatuses},locale})" not in api:
     raise SystemExit("Gemini provider must receive only normalized aggregate booking metrics")
 if "generateAggregateNarrative" in patient_api or "GEMINI_API_KEY" in patient_api:
@@ -44,7 +49,7 @@ if "GEMINI_API_KEY" in ui or "generativelanguage.googleapis.com" in ui:
 if any(marker in public_answer for marker in ("fetch(", "GEMINI_API_KEY", "generativelanguage.googleapis.com", "clinic_patients", "clinic_invoices", "patient_id", "invoice_id")):
     raise SystemExit("patient assistant public answer must not call an external model or access private data")
 
-for forbidden in ("patient_id", "patient_name", "medical_record", "invoice_id"):
+for forbidden in ("patient_id", "patient_name", "patientId", "patientName", "medical_record", "medicalRecord", "invoice_id", "invoiceId", "clinic_patients", "clinic_invoices", "clinic_payments"):
     if forbidden in adapter:
         raise SystemExit("Gemini adapter contains a private-data field: " + forbidden)
 
