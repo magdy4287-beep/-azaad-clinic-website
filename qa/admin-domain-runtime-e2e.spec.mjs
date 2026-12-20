@@ -116,6 +116,26 @@ test('authenticated admin domain runtime certification covers every accessible p
     expect(state.hasInteractiveContent || state.htmlBytes > 80, `${panel.id} must render a real control surface or substantive content`).toBeTruthy();
   }
 
+  const calendarTab = page.locator('.tab[data-panel="calendar"]:visible').first();
+  if (await calendarTab.count()) {
+    await calendarTab.click();
+    const calendar = page.locator('#calendarBody');
+    await expect(calendar.locator('[data-calendar-view="month"]'), 'calendar must expose a monthly view').toBeVisible({ timeout: 10000 });
+    await calendar.locator('[data-calendar-view="week"]').click();
+    await expect(calendar.locator('.azaad-cal-week-layout'), 'weekly view must render seven day columns').toBeVisible();
+    await calendar.locator('[data-calendar-view="day"]').click();
+    await expect(calendar.locator('.azaad-cal-day-heading'), 'daily view must render the selected date').toBeVisible();
+    await expect(calendar.locator('#calendarDoctorFilter')).toBeVisible();
+    await expect(calendar.locator('#calendarStatusFilter')).toBeVisible();
+    await expect(calendar.locator('#calendarSearchFilter')).toBeVisible();
+    await calendar.locator('#calendarStatusFilter').selectOption('all');
+    await calendar.locator('#calendarDoctorFilter').selectOption('all');
+    await calendar.locator('#calendarSearchFilter').fill('calendar-e2e-filter-probe');
+    await calendar.locator('#calendarSearchFilter').fill('');
+    await calendar.locator('[data-calendar-view="month"]').click();
+    await expect(calendar.locator('.azaad-cal-month'), 'monthly grid must return after switching views').toBeVisible();
+  }
+
   const parseFailures = await page.evaluate(async (urls) => {
     const failures = [];
     for (const url of [...new Set(urls)]) {

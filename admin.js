@@ -698,10 +698,27 @@ async function loadBookings() {
   state.loadingBookings = true;
   try {
     if (!state.session || state.provider !== 'appwrite') throw new Error("جلسة الإدارة غير صالحة.");
-    const response = await fetch("/api/admin-appointments?from=2000-01-01&to=2100-12-31&limit=500", { method: "GET", credentials: "include", cache: "no-store", headers: { Accept: "application/json" } });
-    const payload = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(payload?.error || "تعذر تحميل الحجوزات التشغيلية.");
-    state.bookings = Array.isArray(payload?.appointments) ? payload.appointments : [];
+    const collected = [];
+    const pageSize = 500;
+    let offset = 0;
+    let hasMore = true;
+    let pages = 0;
+    while (hasMore) {
+      if (++pages > 1000) throw new Error("تجاوز تحميل الحجوزات الحد الآمن للصفحات.");
+      const url = "/api/admin-appointments?from=2000-01-01&to=2100-12-31&limit=" + pageSize + "&offset=" + offset;
+      const response = await fetch(url, { method: "GET", credentials: "include", cache: "no-store", headers: { Accept: "application/json" } });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error || "تعذر تحميل الحجوزات التشغيلية.");
+      const page = Array.isArray(payload?.appointments) ? payload.appointments : [];
+      collected.push(...page);
+      hasMore = payload?.has_more === true;
+      const nextOffset = Number(payload?.next_offset);
+      if (hasMore && (!Number.isInteger(nextOffset) || nextOffset <= offset || page.length === 0)) {
+        throw new Error("استجابة ترقيم صفحات الحجوزات غير صالحة.");
+      }
+      offset = hasMore ? nextOffset : offset + page.length;
+    }
+    state.bookings = collected;
     renderBookings(); updateStatistics(); refreshCommandCenter();
     window.dispatchEvent(new CustomEvent("azaad:admin-bookings-updated"));
   } catch (error) {

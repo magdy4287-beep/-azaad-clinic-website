@@ -1,7 +1,33 @@
 import { neon } from '@neondatabase/serverless';
 import { readFile } from 'node:fs/promises';
 
+const calendarSource = await readFile(new URL('../admin-calendar-center.js', import.meta.url), 'utf8');
+const adminSource = await readFile(new URL('../admin.js', import.meta.url), 'utf8');
+for (const [label, source, needle] of [
+  ['calendar month view', calendarSource, 'data-calendar-view="month"'],
+  ['calendar week view', calendarSource, 'data-calendar-view="week"'],
+  ['calendar day view', calendarSource, 'data-calendar-view="day"'],
+  ['calendar doctor filter', calendarSource, 'calendarDoctorFilter'],
+  ['calendar status filter', calendarSource, 'calendarStatusFilter'],
+  ['calendar search filter', calendarSource, 'calendarSearchFilter'],
+  ['calendar bilingual labels', calendarSource, "document.documentElement.lang"],
+  ['calendar booking click-through-free privacy-safe rendering', calendarSource, 'patient_name'],
+  ['admin booking pagination', adminSource, 'has_more'],
+  ['admin booking page offset', adminSource, 'offset=']
+]) {
+  if (!source.includes(needle)) throw new Error(`FAIL-CLOSED: missing Calendar contract: ${label}`);
+}
+
 const apiSource = await readFile(new URL('../api/_admin-appointments.js', import.meta.url), 'utf8');
+for (const [label, needle] of [
+  ['admin appointments offset pagination', 'requestedOffset'],
+  ['admin appointments has-more metadata', 'has_more:hasMore'],
+  ['stable pagination tie-breaker', 'b.id asc']
+]) {
+  if (!apiSource.includes(needle)) throw new Error(`FAIL-CLOSED: missing Admin API pagination contract: ${label}`);
+}
+
+
 for (const [label, needle] of [
   ['active staff account boundary', "and account_status='active'"],
   ['required waiting-list date validation', 'if(!patientId||!body.service_id||!body.requested_date)'],
