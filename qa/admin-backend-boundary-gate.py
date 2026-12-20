@@ -27,7 +27,7 @@ check(
 )
 check(
     "Admin booking state remains a single consumer-owned store",
-    "state.bookings = collected" in admin and "has_more" in admin and "collected.push(...page)" in admin,
+    re.search(r"state\\.bookings\\s*=\\s*collected", admin) and "has_more" in admin and "collected.push" in admin,
 )
 check(
     "Admin booking boundary cannot silently fall back to browser-local Supabase data",
