@@ -43,12 +43,12 @@ export function createPatientAssistantHandler({
       if (message.length > 1000) return json(res, { error: 'message_too_long' }, 413);
 
       const policy = classifyPatientAssistantRequest(message);
-      if (!policy.allowed && policy.in_clinic_only) {
+      if (!policy.allowed && policy.message) {
         return json(res, {
           provider: 'local-safety-policy',
           allowed: false,
           reason: policy.reason,
-          in_clinic_only: true,
+          in_clinic_only: policy.in_clinic_only === true,
           message: policy.message[locale],
         });
       }
