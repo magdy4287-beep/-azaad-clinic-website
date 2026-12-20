@@ -48,7 +48,7 @@ test('rejects non-aggregate or unexpected metric fields before any provider call
   assert.equal(calls, 0);
 });
 
-test('uses Interactions API with aggregate counts only and extracts validated summary', async () => {
+test('uses GenerateContent API with aggregate counts only and extracts validated summary', async () => {
   let captured;
   const result = await generateAggregateNarrative({
     metrics,
@@ -57,23 +57,21 @@ test('uses Interactions API with aggregate counts only and extracts validated su
     fetchImpl: async (url, options) => {
       captured = { url, options };
       return response({
-        steps: [{
-          type: 'model_output',
-          content: [{ type: 'text', text: JSON.stringify({ summary: 'The aggregate shows a balanced mix of confirmed and completed appointments.' }) }],
-        }],
+        candidates: [{ content: { parts: [{ text: JSON.stringify({ summary: 'The aggregate shows a balanced mix of confirmed and completed appointments.' }) }] } }],
       });
     },
   });
   assert.equal(result.provider, 'gemini');
   assert.match(result.summary, /balanced mix/);
-  assert.equal(captured.url, 'https://generativelanguage.googleapis.com/v1beta/interactions');
+  assert.equal(captured.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent');
   assert.equal(captured.options.headers['x-goog-api-key'], 'test-secret-key');
   const payload = JSON.parse(captured.options.body);
-  assert.equal(payload.model, 'gemini-3.8-flash');
   assert.equal('tools' in payload, false);
-  assert.equal(payload.input.includes('patientNames'), false);
-  assert.equal(payload.input.includes('Jane'), false);
-  assert.equal(payload.input.includes('test-secret-key'), false);
+  assert.equal(payload.generationConfig.responseMimeType, 'application/json');
+  const sentText = payload.contents[0].parts[0].text;
+  assert.equal(sentText.includes('patientNames'), false);
+  assert.equal(sentText.includes('Jane'), false);
+  assert.equal(sentText.includes('test-secret-key'), false);
 });
 
 test('falls back locally on provider errors without retrying or exposing provider details', async () => {
@@ -95,13 +93,13 @@ test('rejects model output with unsupported numbers or medical/financial instruc
     metrics,
     locale: 'en',
     env: enabledEnv,
-    fetchImpl: async () => response({ steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify({ summary: 'The aggregate shows 99 appointments.' }) }] }] }),
+    fetchImpl: async () => response({ candidates: [{ content: { parts: [{ text: JSON.stringify({ summary: 'The aggregate shows 99 appointments.' }) }] } }] }),
   });
   const unsafe = await generateAggregateNarrative({
     metrics,
     locale: 'en',
     env: enabledEnv,
-    fetchImpl: async () => response({ steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify({ summary: 'Contact patients and prescribe medication.' }) }] }] }),
+    fetchImpl: async () => response({ candidates: [{ content: { parts: [{ text: JSON.stringify({ summary: 'Contact patients and prescribe medication.' }) }] } }] }),
   });
   assert.equal(unsupportedNumber.provider, 'local-rules');
   assert.equal(unsafe.provider, 'local-rules');
