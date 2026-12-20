@@ -44,6 +44,7 @@ analytics_block = analytics_match.group(1) if analytics_match else ''
 insights_match = re.search(r"if\(key==='insights'\)\{(.*?)return;\}", enterprise, re.S)
 insights_block = insights_match.group(1) if insights_match else ''
 
+check('enterprise: status normalization handles spaces and hyphens', ".replace(/[\\s-]+/g, '_')" in enterprise)
 check('analytics: canonical API returns appointments and count', 'return json(res,{appointments:rows,count:rows.length' in appointments_api)
 check('analytics: UI reads the actual appointments payload', 'Array.isArray(data.appointments)' in analytics_block)
 check('analytics: UI derives status counts from returned rows', 'statusKey(row.status)' in analytics_block and "count('completed','done')" in analytics_block)
