@@ -238,7 +238,7 @@ CREATE TRIGGER clinic_marketing_publication_channel_link_guard
 
 -- Preserve historical marketing records: authenticated staff may read/create/update,
 -- but the API and database do not expose permanent deletion for marketing work items.
-DO $
+DO $$
 DECLARE
   table_name text;
   policy_name text;
@@ -266,7 +266,7 @@ BEGIN
       );
     END IF;
   END LOOP;
-END $;
+END $$;
 
 -- Keep the central role-permission catalogue aligned with the server policy.
 UPDATE public.clinic_role_permissions
