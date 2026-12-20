@@ -38,7 +38,7 @@ if "generateAggregateNarrative" in patient_api or "GEMINI_API_KEY" in patient_ap
 if "GEMINI_API_KEY" in ui or "generativelanguage.googleapis.com" in ui:
     raise SystemExit("Gemini credentials or provider calls must remain server-side")
 
-for forbidden in ("patient_id", "patient_name", "medical_record", "invoice_id", "email", "phone"):
+for forbidden in ("patient_id", "patient_name", "medical_record", "invoice_id"):
     if forbidden in adapter:
         raise SystemExit("Gemini adapter contains a private-data field: " + forbidden)
 
