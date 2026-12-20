@@ -46,17 +46,17 @@ class WorkflowEventPolicyTests(unittest.TestCase):
     def test_maps_only_known_failure_steps_to_safe_source_files(self):
         result = select_context_files(
             "Azaad AI Operating System Gate",
-            ["Run patient assistant public-answer tests", "Run Gemini provider adapter tests"],
+            ["Validate AI operating contract", "Validate Gemini provider privacy and free-tier boundary"],
         )
         self.assertEqual(result["files"], [
-            "server/ai/patient-assistant-public-answer.js",
+            "docs/AZAAD_AI_OPERATING_SYSTEM_2026-08-15.md",
             "server/ai/provider-adapter.js",
         ])
 
     def test_unknown_or_sensitive_failure_steps_stop_without_context(self):
         result = select_context_files(
             "Azaad AI Operating System Gate",
-            ["Validate patient assistant private-document boundary", "Run patient assistant API tests"],
+            ["Validate patient assistant private-document boundary", "Run patient assistant privacy and API tests"],
         )
         self.assertEqual(result["files"], [])
         self.assertEqual(result["reason"], "no_safe_context_mapping")
