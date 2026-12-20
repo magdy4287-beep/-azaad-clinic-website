@@ -29,7 +29,7 @@ async function auth(req) {
   const url = String(process.env.DATABASE_URL || '').trim();
   if (!url) throw new Error('DATABASE_RUNTIME_NOT_CONFIGURED');
   const sql = neon(url);
-  const rows = await sql`select id, role, active, account_status from public.clinic_staff where auth_user_id=${user.$id} and active=true limit 1`;
+  const rows = await sql`select id, role, active, account_status from public.clinic_staff where auth_user_id=${user.$id} and active=true and account_status='active' limit 1`;
   const staff = rows[0];
   const role = String(staff?.role || '').toUpperCase();
   if (!staff || staff.account_status !== 'active' || !READ_ROLES.has(role)) return null;
