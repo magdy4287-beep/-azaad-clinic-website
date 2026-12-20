@@ -1,7 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 
 const COOKIE = 'azaad_admin_appwrite_session';
-const MARKETING_ROLES = new Set(['OWNER', 'ADMIN', 'MARKETING']);
+const MARKETING_ROLES = new Set(['OWNER', 'ADMIN', 'MANAGER', 'MARKETING']);
 const CHANNEL_MANAGERS = new Set(['OWNER', 'ADMIN']);
 const MAX_MEDIA = 50 * 1024 * 1024;
 const LEAD_STATUSES = new Set(['new', 'contacted', 'qualified', 'booked', 'converted', 'lost', 'do_not_contact']);
