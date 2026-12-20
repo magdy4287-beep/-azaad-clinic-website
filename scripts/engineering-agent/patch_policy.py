@@ -76,11 +76,15 @@ def validate_patch(patch_text: str) -> dict:
         return {"allowed": False, "reason": "too_many_files", "paths": [], "file_count": len(headers), "bytes": size}
 
     paths = []
-    for old_path, new_path in headers:
+    blocks = re.split(r"(?m)(?=^diff --git )", patch_text)
+    for block, (old_path, new_path) in zip(blocks, headers):
         if old_path != new_path:
             return {"allowed": False, "reason": "rename_or_path_mismatch", "paths": paths, "file_count": len(headers), "bytes": size}
         if not _allowed_path(new_path):
             return {"allowed": False, "reason": "path_outside_repair_allowlist", "paths": paths + [new_path], "file_count": len(headers), "bytes": size}
+        if new_path.startswith("qa/"):
+            if not new_path.endswith((".test.js", ".test.py", ".spec.js")) or not re.search(r"(?m)^--- /dev/null$", block):
+                return {"allowed": False, "reason": "only_new_test_files_may_be_added", "paths": paths + [new_path], "file_count": len(headers), "bytes": size}
         paths.append(new_path)
 
     return {
