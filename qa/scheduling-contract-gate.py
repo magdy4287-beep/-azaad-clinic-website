@@ -4,6 +4,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 schedule=(ROOT/"scheduling-v2.js").read_text(encoding="utf-8")
 api=(ROOT/"api/_admin-appointments.js").read_text(encoding="utf-8")
+management=(ROOT/"admin-scheduling-management.js").read_text(encoding="utf-8")
+public_api=(ROOT/"api/_public-scheduling.js").read_text(encoding="utf-8")
 lazy=(ROOT/"qa/lazy-admin-modules.py").read_text(encoding="utf-8")
 checks={
  "canonical scheduling source": "AZAAD_SCHEDULING_V2" in schedule and "Appwrite session" in schedule,
@@ -33,6 +35,19 @@ checks={
  "waiting assignment UI supplies doctor date and time": "data-wdate=" in schedule and "data-wtime=" in schedule and "data-wdoctor=" in schedule,
  "doctor filter change updates rendered bookings": "S.doctorFilter=$('sv2Doctor').value" in schedule and "onchange=" in schedule,
  "rendered bookings honor selected doctor": "S.bookings.filter(b=>!S.doctorFilter||String(b.doctor_id||'')===S.doctorFilter)" in schedule,
+ "management runtime is lazily registered": "admin-scheduling-management.js" in lazy,
+ "weekly schedule writes have privileged server role gate": "SAVE_SCHEDULE" in api and "OWNER" in api and "DOCTOR_WEEKLY_SCHEDULE_SAVED" in api,
+ "dated exceptions support audited upsert": "SAVE_OVERRIDE" in api and "DOCTOR_SCHEDULE_OVERRIDE_SAVED" in api and "clinic_audit_events" in api,
+ "clinic holidays support scoped read and audited create/update": "if(table==='holidays')" in api and "SAVE_HOLIDAY" in api and "CLINIC_HOLIDAY_CREATED" in api,
+ "holiday cancellation retains row rather than hard delete": "CANCEL_HOLIDAY" in api and "closed=false" in api and "delete from public.clinic_holidays" not in api.lower(),
+ "clinic hours support audited weekday upsert": "SAVE_HOURS" in api and "CLINIC_WORKING_HOURS_SAVED" in api,
+ "clinic settings have privileged read and audited safe-field update": "if(table==='settings')" in api and "SAVE_SETTINGS" in api and "CLINIC_SETTINGS_UPDATED" in api,
+ "scheduling management uses same-origin Appwrite cookie API": "credentials:'include'" in management and "/api/admin-appointments?resource=scheduling" in management,
+ "scheduling management has no browser database provider": "supabase" not in management.lower() and ".from(" not in management,
+ "schedule and holiday changes are server audited": "DOCTOR_WEEKLY_SCHEDULE_SAVED" in api and "CLINIC_HOLIDAY_UPDATED" in api,
+ "public slot availability reads clinic opening hours": "clinic_working_hours" in public_api and "clinicHoursRows" in public_api,
+ "public slots are intersected with clinic hours": "Math.max(doctorStart, clinicStart)" in public_api and "Math.min(doctorEnd, clinicEnd)" in public_api,
+ "public slots exclude both clinic and doctor breaks": "breaks.some(([breakStart, breakEnd])" in public_api,
 }
 for n,ok in checks.items(): print(("PASS" if ok else "FAIL")+": "+n)
 bad=[n for n,ok in checks.items() if not ok]
