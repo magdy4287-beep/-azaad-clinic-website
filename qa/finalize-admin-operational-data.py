@@ -90,7 +90,7 @@ load_replacement = '''async function loadBookings() {
 }
 
 /* ============================================================
-   STATUS
+   STATUS'''
 if not load_pattern.search(text):
     raise SystemExit("Canonical loadBookings function not found; refusing unsafe rewrite")
 text = load_pattern.sub(load_replacement, text, count=1)
