@@ -81,9 +81,9 @@ test('privileged Admin identity can activate and render every current Admin navi
   const networkFailures = [];
   let activePanel = 'post-authentication/initial-state';
   page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('console', message => { if (message.type() === 'error') errors.push(`${message.text()} @ ${message.location().url || 'unknown'}`); });
   page.on('response', response => {
-    if ([401, 403, 500, 502, 503].includes(response.status())) {
+    if ([400, 401, 403, 500, 502, 503].includes(response.status())) {
       const requestUrl = new URL(response.url());
       const safeQueryKeys = ['resource','table','api','from','to','limit','action','feature','type','date'];
       const query = Object.fromEntries(safeQueryKeys
