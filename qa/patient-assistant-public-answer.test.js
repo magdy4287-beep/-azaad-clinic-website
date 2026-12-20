@@ -91,3 +91,15 @@ test('asks for a date when a doctor appointment is requested without one', () =>
   assert.equal(result.category, 'availability');
   assert.match(result.message, /YYYY-MM-DD/);
 });
+
+test('does not guess between public doctors with the same matching name', () => {
+  const ambiguous = {
+    ...context,
+    doctors: [
+      ...context.doctors,
+      { id: 'doctor-2', name: 'د. أحمد علي', name_en: 'Dr Ahmed Ali' },
+    ],
+  };
+  const result = extractAvailabilityRequest('مواعيد دكتور أحمد علي كشف باطنة يوم 2026-12-22', ambiguous);
+  assert.equal(result, null);
+});
