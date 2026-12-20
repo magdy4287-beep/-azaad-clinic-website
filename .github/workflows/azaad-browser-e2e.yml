@@ -211,7 +211,11 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          npx playwright test --workers=1 qa/admin-domain-certification-matrix.spec.mjs
+          if ! npx playwright test --workers=1 qa/admin-domain-certification-matrix.spec.mjs; then
+            echo '--- Local API runtime diagnostics ---'
+            cat /tmp/azaad-http.log || true
+            exit 1
+          fi
 
       - name: Run privileged Admin domain certification against exact checked-out build
         if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
