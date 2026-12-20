@@ -19,7 +19,7 @@
   async function request(table,params={}){const q=new URLSearchParams({table,...params});const r=await fetch(API+'&'+q.toString(),{credentials:'include',cache:'no-store',headers:{Accept:'application/json'}});const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.error||('HTTP '+r.status));return b;}
   async function mutate(action,body){if(!canManage())throw new Error('forbidden');const r=await fetch(API,{method:'POST',credentials:'include',cache:'no-store',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({action,...body})});const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.error||('HTTP '+r.status));return b;}
   async function loadDoctors(){const b=await request('doctors');state.doctors=Array.isArray(b.rows)?b.rows:[];return state.doctors;}
-  async function loadSchedules(){await loadDoctors();const b=await request('schedules');state.schedules=Array.isArray(b.rows)?b.rows:[];renderSchedules();}
+  async function loadSchedules(){await loadDoctors();const from=localDate(),to=addDays(from,120);const [b,o]=await Promise.all([request('schedules'),request('overrides',{from,to})]);state.schedules=Array.isArray(b.rows)?b.rows:[];state.overrides=Array.isArray(o.rows)?o.rows:[];renderSchedules();}
   function renderSchedules(){
     const select=$('scheduleDoctor'),root=$('scheduleEditor');if(!select||!root)return;
     const previous=select.value;select.innerHTML='<option value="">'+(ar()?'اختر الطبيب':'Choose doctor')+'</option>'+state.doctors.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join('');
@@ -69,7 +69,7 @@
     const root=$('settingsForm');if(!root)return;const s=state.settings||{};
     root.innerHTML='<div class="grid">'+settingsFields.map(([key,label])=>'<label>'+esc(label)+(key.includes('notice')||key.includes('instructions')||key==='address'||key==='tagline'?'<textarea data-setting="'+key+'" rows="3">'+esc(s[key]||'')+'</textarea>':'<input data-setting="'+key+'" '+(key==='slot_minutes'?'type="number" min="5" max="240"':'type="text"')+' value="'+esc(s[key]??(key==='slot_minutes'?60:''))+'">')+'</label>').join('')+'</div>';
     $('saveSettings')?.toggleAttribute('disabled',!canManage());
-    $('saveSettings')?.addEventListener('click',async()=>{const button=$('saveSettings');button.disabled=true;const settings={};root.querySelectorAll('[data-setting]').forEach(el=>settings[el.dataset.setting]=el.dataset.setting==='slot_minutes'?Number(el.value):el.value);try{await mutate('SAVE_SETTINGS',{settings});msg(ar()?'تم حفظ إعدادات العيادة وتسجيل التغيير.':'Clinic settings saved and audited.');await loadSettings();}catch(e){msg(e.message);}finally{button.disabled=!canManage();}},{once:true});
+    $('saveSettings')?.addEventListener('click',async()=>{const button=$('saveSettings');button.disabled=true;const settings={};root.querySelectorAll('[data-setting]').forEach(el=>settings[el.dataset.setting]=el.dataset.setting==='slot_minutes'?Number(el.value):el.value);try{await mutate('SAVE_SETTINGS',{settings});msg(ar()?'تم حفظ إعدادات العيادة وتسجيل التغيير.':'Clinic settings saved and audited.');await loadSettings();}catch(e){msg(e.message);}finally{button.disabled=!canManage();}};
   }
   async function activate(panel){
     state.active=panel;
