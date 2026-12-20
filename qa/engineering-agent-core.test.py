@@ -179,7 +179,7 @@ class PatchPolicyTests(unittest.TestCase):
 
     def test_rejects_more_than_five_files_or_oversized_patch(self):
         too_many = "".join(self.new_file_patch(f"qa/test-{i}.py") for i in range(6))
-        too_large = self.new_file_patch("qa/test.py", "@@ -0,0 +1 @@\n+" + ("x" * 70000) + "\n")
+        too_large = self.patch("server/ai/provider-adapter.js", "@@ -1 +1 @@\n-old\n+" + ("x" * 70000) + "\n")
         self.assertFalse(validate_patch(too_many)["allowed"])
         self.assertFalse(validate_patch(too_large)["allowed"])
 
