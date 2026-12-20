@@ -24,6 +24,17 @@ function clinicToday() {
   return values.year + '-' + values.month + '-' + values.day;
 }
 
+function localeFallback(req) {
+  let locale = 'ar';
+  try {
+    const body = parseBody(req);
+    if (body.locale === 'en') locale = 'en';
+  } catch {}
+  return locale === 'en'
+    ? 'Clinic information is temporarily unavailable. Please contact the clinic directly; no patient records or invoices are accessed by this assistant.'
+    : 'معلومات العيادة غير متاحة مؤقتًا. يرجى التواصل مع العيادة مباشرة؛ لا يصل هذا المساعد إلى سجلات المرضى أو الفواتير.';
+}
+
 function clinicTime() {
   return new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
 }
@@ -84,7 +95,13 @@ export function createPatientAssistantHandler({
       const answer = buildPublicAnswer({ message, locale, context, availability });
       return json(res, { provider: 'local-public-scheduling', allowed: true, scope: 'public_clinic_information_only', ...answer });
     } catch {
-      return json(res, { error: 'patient_assistant_unavailable' }, 503);
+      return json(res, {
+        provider: 'local-safe-fallback',
+        allowed: true,
+        scope: 'public_clinic_information_only',
+        category: 'fallback',
+        message: localeFallback(req),
+      });
     }
   };
 }
