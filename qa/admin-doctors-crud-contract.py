@@ -14,7 +14,7 @@ def check(name, ok):
     checks.append((name, bool(ok)))
 
 check("doctors API is routed through canonical gateway", "'doctors': './_doctors.js'" in gateway and api_path.exists())
-check("doctors API authenticates through Appwrite session and active clinic staff", "azaad_admin_appwrite_session" in api and "APPWRITE_ENDPOINT" in api and "clinic_staff" in api and "account_status='active'" in api)
+check("doctors API authenticates through Appwrite session and active clinic staff", "azaad_admin_appwrite_session" in api and "APPWRITE_ENDPOINT" in api and "clinic_staff" in api and "account_status = 'active'" in api)
 check("doctor reads and writes are limited to privileged admin roles", all(role in api for role in ("OWNER", "ADMIN", "MANAGER")) and "WRITE_ROLES" in api)
 check("doctor create validates required Arabic name", "name_required" in api and "body.name" in api)
 check("doctor create and update persist bilingual profile fields", all(field in api for field in ("name_en", "title_en", "bio_en", "image_url", "services", "sort_order")))
@@ -24,9 +24,9 @@ check("doctor deactivation protects future bookings", "clinic_bookings" in api a
 check("doctor records are never hard-deleted", "delete from public.clinic_doctors" not in api.lower())
 check("doctors UI reads through same-origin API", "'/api/doctors'" in ui and "credentials:'include'" in ui)
 check("add doctor button is wired", "addDoctor" in ui and "addEventListener('click'" in ui)
-check("doctors UI supports create and edit", "method:'POST'" in ui and "method:'PATCH'" in ui)
+check("doctors UI supports create and edit", "method:doctor?'PATCH':'POST'" in ui and "'POST'" in ui and "'PATCH'" in ui)
 check("doctors UI supports safe deactivation without deletion", "active:false" in ui and "DELETE" not in ui)
-check("doctor list and forms escape untrusted profile values", "function esc" in ui and "esc(" in ui)
+check("doctor list and forms escape untrusted profile values", "const esc=" in ui and "esc(" in ui)
 check("doctor module remains lazy-loaded only for doctors panel", '"doctors":' in lazy and "doctors-center-v2.js" in lazy)
 check("staff binding list includes existing doctor records", "doctors" in staff_api and "clinic_doctors" in staff_api and "doctors," in staff_api)
 
