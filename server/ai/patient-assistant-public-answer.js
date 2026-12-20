@@ -33,6 +33,7 @@ function formatHours(rows, locale) {
 
 export function extractAvailabilityRequest(message, context) {
   const value = normalize(message);
+  if (!includesAny(value, ['مواعيد', 'موعد', 'حجز', 'appointment', 'availability', 'slot'])) return null;
   const date = String(message || '').match(/\b(20\d{2}-\d{2}-\d{2})\b/)?.[1];
   if (!date) return null;
   const dateValue = new Date(date + 'T00:00:00Z');
