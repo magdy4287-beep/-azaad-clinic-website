@@ -6,7 +6,7 @@ import json
 import re
 from typing import Any
 
-_FIELDS = ("source", "workflow", "job", "test", "error_type", "error_message")
+_FIELDS = ("source", "workflow", "job", "test", "error_type", "error_code")
 _EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
 _PHONE = re.compile(r"(?<!\w)(?:\+?\d[\d\s().-]{7,}\d)(?!\w)")
 _TOKEN = re.compile(r"\b(?:sk-[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,})\b")
@@ -27,7 +27,7 @@ def sanitize_text(value: Any, limit: int = 512) -> str:
 def build_fingerprint(incident: dict[str, Any]) -> dict[str, str]:
     """Hash an allowlisted, sanitized incident shape; never retain raw log text."""
     safe = {
-        field: sanitize_text(incident.get(field, ""), 512 if field == "error_message" else 160).lower()
+        field: sanitize_text(incident.get(field, ""), 160).lower()
         for field in _FIELDS
     }
     canonical = json.dumps(safe, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
