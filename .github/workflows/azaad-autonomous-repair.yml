@@ -1,0 +1,54 @@
+name: AZAAD Autonomous Repair Runner
+
+on:
+  workflow_run:
+    workflows:
+      - Azaad AI Operating System Gate
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: azaad-autonomous-repair-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact failed main commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js for focused verification
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Run bounded autonomous repair
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_AI_ENABLED: ${{ vars.GEMINI_AI_ENABLED }}
+          GEMINI_FREE_TIER_CONFIRMED: ${{ vars.GEMINI_FREE_TIER_CONFIRMED }}
+          GEMINI_BILLING_DISABLED: ${{ vars.GEMINI_BILLING_DISABLED }}
+        run: |
+          python3 scripts/engineering-agent/runner.py \
+            --event "$GITHUB_EVENT_PATH" \
+            --repo "$GITHUB_REPOSITORY" \
+            --root "$GITHUB_WORKSPACE"
