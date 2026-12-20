@@ -33,5 +33,7 @@ jobs:
           node --check server/ai/patient-assistant-public-context.js
           node --check server/ai/capability-registry.js
           node --check server/api/platform-patient-assistant.js
+          node --check server/api/platform-ai-insights.js
+          node --check ai-operating-center.js
           node --check patient-assistant.js
           node --check "api/[...route].js"
