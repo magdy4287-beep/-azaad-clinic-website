@@ -46,7 +46,7 @@ if "Destructive database/provider actions require explicit human approval" in ag
     raise SystemExit("agent map conflicts with stop-rather-than-ask repair policy")
 if "without the required human approval" in ownership:
     raise SystemExit("platform ownership doc conflicts with autonomous code repair policy")
-if "no human approval-wait stage" not in self_healing_spec or "stop rather than ask" not in self_healing_spec:
+if "routine code repairs do not have a" not in self_healing_spec or "stop rather than ask" not in self_healing_spec:
     raise SystemExit("self-healing design does not document the no-approval repair policy")
 
 print("AI capability registry gate: PASS (role allowlists, sensitive capability denial, API enforcement, UI visibility)")
