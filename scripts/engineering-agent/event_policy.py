@@ -5,11 +5,15 @@ import re
 
 ALLOWED_WORKFLOWS = {"Azaad AI Operating System Gate"}
 SAFE_STEP_FILES = {
-    "Run patient assistant public-answer tests": ("server/ai/patient-assistant-public-answer.js",),
-    "Run Gemini provider adapter tests": ("server/ai/provider-adapter.js",),
+    "Validate AI operating contract": ("docs/AZAAD_AI_OPERATING_SYSTEM_2026-08-15.md",),
     "Validate Gemini provider privacy and free-tier boundary": ("server/ai/provider-adapter.js",),
-    "Validate AI Operating System gate": ("docs/AZAAD_AI_OPERATING_SYSTEM_2026-08-15.md",),
-    "Validate patient assistant JavaScript syntax": ("ai-operating-center.js", "server/ai/patient-assistant-public-answer.js"),
+}
+SAFE_TEST_FILES = {
+    "uses Interactions API with aggregate counts only and extracts validated summary": ("server/ai/provider-adapter.js",),
+    "falls back locally on provider errors without retrying or exposing provider details": ("server/ai/provider-adapter.js",),
+    "rejects model output with unsupported numbers or medical/financial instructions": ("server/ai/provider-adapter.js",),
+    "general clinic questions remain eligible for public-information handling": ("server/ai/patient-assistant-public-answer.js",),
+    "asks for a date when a doctor appointment is requested without one": ("server/ai/patient-assistant-public-answer.js",),
 }
 
 
@@ -44,12 +48,14 @@ def evaluate_workflow_event(event: dict, repository_full_name: str) -> dict:
     }
 
 
-def select_context_files(workflow_name: str, failed_steps: list[str]) -> dict:
+def select_context_files(workflow_name: str, failed_steps: list[str], failed_tests: list[str] | None = None) -> dict:
     if workflow_name not in ALLOWED_WORKFLOWS:
         return {"files": [], "reason": "workflow_not_allowlisted"}
     selected = []
     for step in failed_steps:
         selected.extend(SAFE_STEP_FILES.get(str(step), ()))
+    for test_name in failed_tests or []:
+        selected.extend(SAFE_TEST_FILES.get(str(test_name), ()))
     unique = sorted(set(selected))
     if not unique:
         return {"files": [], "reason": "no_safe_context_mapping"}
