@@ -29,15 +29,17 @@ export default async function handler(req, res) {
 
   try {
     const sql = neon(process.env.DATABASE_URL);
-    const [scheduleRows, overrideRows, holidayRows, serviceRows, bookingRows] = await Promise.all([
+    const [scheduleRows, overrideRows, holidayRows, serviceRows, bookingRows, clinicHoursRows] = await Promise.all([
       sql`SELECT weekday, enabled, start_time, end_time, break_start, break_end, slot_minutes, buffer_minutes, max_daily_bookings, mode FROM public.doctor_weekly_schedules WHERE doctor_id = ${doctorId} AND weekday = ${weekday(date)} AND enabled = true`,
       sql`SELECT type, start_time, end_time, break_start, break_end, slot_minutes, buffer_minutes, max_daily_bookings FROM public.doctor_schedule_overrides WHERE doctor_id = ${doctorId} AND override_date = ${date} LIMIT 1`,
       sql`SELECT applies_to, doctor_id, closed FROM public.clinic_holidays WHERE closed = true AND start_date <= ${date} AND end_date >= ${date} AND (applies_to = 'clinic' OR (applies_to = 'doctor' AND doctor_id = ${doctorId}))`,
       sql`SELECT id, duration_minutes FROM public.clinic_services WHERE id = ${serviceId} AND active = true LIMIT 1`,
-      sql`SELECT appointment_time, status FROM public.clinic_bookings WHERE doctor_id = ${doctorId} AND appointment_date = ${date} AND status NOT IN ('cancelled', 'no_show')`
+      sql`SELECT appointment_time, status FROM public.clinic_bookings WHERE doctor_id = ${doctorId} AND appointment_date = ${date} AND status NOT IN ('cancelled', 'no_show')`,
+      sql`SELECT enabled, start_time, end_time, break_start, break_end FROM public.clinic_working_hours WHERE weekday = ${weekday(date)} LIMIT 1`
     ]);
 
     if (!serviceRows[0]) return res.status(404).json({ error: 'Service not found' });
+    if (!clinicHoursRows[0] || clinicHoursRows[0].enabled !== true) return res.status(200).json({ date, doctor_id: doctorId, service_id: serviceId, mode, slots: [] });
     if (holidayRows.length) return res.status(200).json({ date, doctor_id: doctorId, service_id: serviceId, mode, slots: [] });
 
     let schedule = scheduleRows.find((row) => row.mode === 'both' || row.mode === mode);
@@ -51,10 +53,16 @@ export default async function handler(req, res) {
     const duration = Number(serviceRows[0].duration_minutes) || 60;
     const step = Number(schedule.slot_minutes) || duration;
     const buffer = Number(schedule.buffer_minutes) || 0;
-    const start = minutes(schedule.start_time);
-    const end = minutes(schedule.end_time);
-    const breakStart = minutes(schedule.break_start);
-    const breakEnd = minutes(schedule.break_end);
+    const doctorStart = minutes(schedule.start_time);
+    const doctorEnd = minutes(schedule.end_time);
+    const clinicStart = minutes(clinicHoursRows[0].start_time);
+    const clinicEnd = minutes(clinicHoursRows[0].end_time);
+    const start = doctorStart === null || clinicStart === null ? null : Math.max(doctorStart, clinicStart);
+    const end = doctorEnd === null || clinicEnd === null ? null : Math.min(doctorEnd, clinicEnd);
+    const breaks = [
+      [minutes(schedule.break_start), minutes(schedule.break_end)],
+      [minutes(clinicHoursRows[0].break_start), minutes(clinicHoursRows[0].break_end)]
+    ].filter(([a,b]) => a !== null && b !== null && a < b);
     if (start === null || end === null || end <= start) return res.status(200).json({ date, doctor_id: doctorId, service_id: serviceId, mode, slots: [] });
 
     const booked = new Set(bookingRows.map((row) => String(row.appointment_time).slice(0, 5)));
@@ -64,7 +72,7 @@ export default async function handler(req, res) {
     const slots = [];
     for (let t = start; t + duration <= end; t += step + buffer) {
       const slotEnd = t + duration;
-      if (breakStart !== null && breakEnd !== null && t < breakEnd && slotEnd > breakStart) continue;
+      if (breaks.some(([breakStart, breakEnd]) => t < breakEnd && slotEnd > breakStart)) continue;
       const text = timeText(t);
       if (!booked.has(text.slice(0, 5))) slots.push(text);
     }

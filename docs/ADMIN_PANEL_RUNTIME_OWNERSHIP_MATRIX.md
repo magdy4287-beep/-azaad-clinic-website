@@ -18,12 +18,12 @@ Supabase remains legacy-only and is not a runtime owner.
 | Calendar | On-demand `admin-calendar-center.js` | No dedicated endpoint was confirmed in this source pass | Runtime is registered in the panel loader; inspect its data adapter and prove it uses the canonical scheduling owner before changing it. |
 | Doctors | On-demand `doctors-center-v2.js`, `doctor-staff-binding.js`, `doctor-staff-convert.js` | `/api/doctors` owns `clinic_doctors` CRUD; `/api/staff-admin` supplies existing doctor choices and owns staff-account binding | CRUD is limited to OWNER/ADMIN/MANAGER, audited in `clinic_audit_events`, and deactivation is blocked while active staff bindings or future non-cancelled bookings exist. No hard delete. |
 | Services | On-demand `services-center-v2.js` | `/api/admin-appointments?resource=services` | Source identifies this as the canonical read/create/update/archive boundary. Service writes are restricted to OWNER/ADMIN/MANAGER and audited. Add isolated CRUD and wrong-role tests. |
-| Schedules | On-demand `scheduling-v2.js` | `/api/admin-appointments?resource=scheduling` | Shared scheduling boundary. Add authenticated read, booking/doctor scope, and mutation audit assertions. |
-| Holidays | Shared scheduling/admin shell | Scheduling resource exists; exact holiday action mapping not fully traced | NOT PROVEN until holiday reads/writes and role policy are traced to their actual handlers. |
-| Working Hours | Shared scheduling/admin shell | Scheduling resource exists; exact working-hours action mapping not fully traced | NOT PROVEN until working-hours reads/writes and audit behavior are traced. |
+| Schedules | On-demand `scheduling-v2.js` and `admin-scheduling-management.js` | `/api/admin-appointments?resource=scheduling` | Weekly schedules and dated overrides use one Appwrite→Neon boundary. OWNER/ADMIN have clinic-wide scope; MANAGER reads and writes only doctors whose active staff binding matches both the manager's department and branch, and unassigned managers fail closed. DOCTOR reads are restricted to the bound doctor. Public availability intersects doctor hours with clinic hours and both break windows. Domain E2E remains required. |
+| Holidays | On-demand `admin-scheduling-management.js` | `/api/admin-appointments?resource=scheduling&table=holidays` | Clinic-wide and doctor-specific holiday reads; OWNER/ADMIN manage clinic-wide holidays, while MANAGER can manage only doctor holidays inside their department/branch scope; cancellation sets `closed=false` to retain history. Writes are audited in `clinic_audit_events`. |
+| Working Hours | On-demand `admin-scheduling-management.js` | `/api/admin-appointments?resource=scheduling&table=hours` | Seven weekday records are managed through OWNER/ADMIN-only audited upserts. Public availability enforces clinic opening hours and clinic breaks in addition to doctor schedules. |
 | Patient 360 | On-demand `admin-enterprise-centers.js` | `/api/patient-financial-summary`; `/api/admin-appointments?api=patients` is a separate patient search boundary | Current enterprise panel displays patient/financial summary. Prove patient identity matching, branch/doctor scope, and protected clinical fields before adding mutations. |
 | Staff | On-demand `staff-management.js` | `/api/admin-auth`, `/api/staff-admin` | Dedicated staff API uses OWNER/ADMIN/MANAGER boundary and audit events. SECRETARY must never call `/api/staff-admin`. Validate department/branch scoping and lifecycle operations with non-production identities. |
-| Settings | Main Admin shell / `admin.js`; no separate module registered | No dedicated settings owner confirmed in this pass | NOT PROVEN. Trace each setting to its canonical API and persistence owner before wiring or adding tables. |
+| Settings | On-demand `admin-scheduling-management.js` | `/api/admin-appointments?resource=scheduling&table=settings` | OWNER/ADMIN/MANAGER-only safe settings read/update against the existing `clinic_settings` row. Bank account credentials are deliberately excluded from browser payloads and audit details. |
 | Admin Account | Main Admin shell / `admin.js`; no separate module registered | Authentication/account boundary exists; account-panel data/actions not fully mapped | NOT PROVEN. Distinguish personal account actions from staff-management authority. |
 | RCM / Invoice Center | On-demand `admin-enterprise-centers.js` | `/api/invoices` | Enterprise panel reads invoice summary and rows. This is read evidence only; refund/approval/payment workflows require their own authorization and audit tests. |
 | Finance | On-demand `admin-enterprise-centers.js` | `/api/admin-appointments?resource=operations` exists for operations actions; no Finance-panel call to it was found | **Placeholder gap.** Do not assume the operations endpoint is a Finance domain owner. Define a source-backed mapping and financial audit/approval contract before wiring. |
@@ -46,7 +46,7 @@ Supabase remains legacy-only and is not a runtime owner.
 
 ## Safe next work sequence
 
-1. Trace the exact runtime/API/action mapping for Calendar, Doctors, Holidays, Working Hours, Settings, and Admin Account.
+1. Continue the exact runtime/API/action trace for Calendar and Admin Account; scheduling, holidays, working hours, and safe clinic settings now have a canonical owner.
 2. Add authenticated read assertions and unauthenticated/wrong-role/out-of-scope denial assertions for each real API owner.
 3. Resolve Finance, Marketing, and Security ownership using existing canonical owners; avoid duplicate endpoints, tables, or runtimes.
 4. Add CRUD tests only with disposable, isolated E2E fixtures and verifiable audit events. Never mutate real patient, clinical, invoice, payment, or expense records.
@@ -58,7 +58,8 @@ Supabase remains legacy-only and is not a runtime owner.
 - `admin-enterprise-centers.js` — enterprise-panel role scopes, API calls, and Finance/Marketing/Security placeholders.
 - `admin-purchasing-center.js` and `api/_purchases.js` — Purchasing browser/API boundary, Neon table, role policy, and audit log.
 - `api/[...route].js` — canonical route registry.
-- `api/_admin-appointments.js` — appointments, patients, services, scheduling, operations, and platform resource boundaries.
+- `api/_admin-appointments.js` — appointments, patients, services, audited scheduling CRUD, holidays, clinic hours, safe clinic settings, operations, and platform resource boundaries.
+- `admin-scheduling-management.js` and `api/_public-scheduling.js` — audited schedule/holiday/hours/settings management and public availability enforcement.
 - `api/_staff-admin.js` and `staff-management.js` — staff lifecycle UI/API and audit events.
 - `server/api/marketing.js` and `marketing-studio-v4.js` — existing Marketing API and Studio runtime.
 - `qa/admin-domain-certification-matrix.spec.mjs` and `qa/admin-domain-runtime-e2e.spec.mjs` — current navigation/rendering and runtime certification limits.
