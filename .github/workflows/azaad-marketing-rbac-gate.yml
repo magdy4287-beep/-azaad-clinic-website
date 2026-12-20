@@ -1,0 +1,33 @@
+name: AZAAD Marketing RBAC Contract
+on:
+  pull_request:
+    paths:
+      - 'server/api/marketing.js'
+      - 'marketing-studio-v4.js'
+      - 'azaad-role-experience.js'
+      - 'migrations/20261220_marketing_rbac_channel_lifecycle.sql'
+      - 'qa/marketing-rbac-contract.py'
+      - '.github/workflows/azaad-marketing-rbac-gate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'server/api/marketing.js'
+      - 'marketing-studio-v4.js'
+      - 'azaad-role-experience.js'
+      - 'migrations/20261220_marketing_rbac_channel_lifecycle.sql'
+      - 'qa/marketing-rbac-contract.py'
+      - '.github/workflows/azaad-marketing-rbac-gate.yml'
+permissions:
+  contents: read
+jobs:
+  marketing-rbac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Marketing role boundary
+        run: python3 qa/marketing-rbac-contract.py
+      - name: Verify JavaScript syntax
+        run: |
+          node --check server/api/marketing.js
+          node --check marketing-studio-v4.js
+          node --check azaad-role-experience.js
