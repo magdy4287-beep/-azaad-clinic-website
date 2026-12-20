@@ -65,7 +65,7 @@ New specialties (for example Dermatology, Dental, Orthopedics, Obstetrics & Gyne
 
 ## AI self-healing boundary
 
-AI may detect, classify, reproduce, explain, propose and verify deterministic defects. Automated repair must be bounded and reviewable. It must never silently mutate production data, expand permissions, disable security gates, replace canonical owners, or deploy a high-risk clinical/financial/auth change without the required human approval.
+AI may detect, classify, reproduce, explain, repair and verify deterministic software defects. Eligible code repairs may be implemented and merged autonomously from an isolated, reversible branch after all required automated checks pass; no human reviewer or administrator approval wait is required. The agent must never silently mutate production data, expand permissions, disable security gates, replace canonical owners, alter credentials/secrets, or perform irreversible operations. Those operations are outside autonomous repair scope: stop, preserve evidence, apply a safe code-level mitigation if possible, and report without requesting approval. This code-repair rule does not remove existing human authorization requirements for clinical, financial, publishing, refund, or other business actions.
 
 ## Free-first architecture
 
