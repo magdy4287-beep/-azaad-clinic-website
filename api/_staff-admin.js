@@ -253,8 +253,12 @@ export default async function handler(req, res) {
     const sql = identity.sql;
 
     if (action === 'list') {
-      const [staff, branches] = await Promise.all([listStaff(identity), listBranches(identity)]);
-      return json(res, { staff, branches, provider: 'appwrite-neon', scope: identity.staff.role === 'MANAGER' ? { department: identity.staff.department, branch_id: identity.staff.branch_id } : 'role-boundary' });
+      const [staff, branches, doctors] = await Promise.all([
+        listStaff(identity),
+        listBranches(identity),
+        sql`select id, name, name_en, title, title_en, active from public.clinic_doctors where active = true order by sort_order asc, lower(name) asc`
+      ]);
+      return json(res, { staff, branches, doctors, provider: 'appwrite-neon', scope: identity.staff.role === 'MANAGER' ? { department: identity.staff.department, branch_id: identity.staff.branch_id } : 'role-boundary' });
     }
     if (action === 'list_branches') return json(res, { branches: await listBranches(identity), provider: 'neon' });
     if (action === 'create_branch') return createBranch(body, identity, res);
