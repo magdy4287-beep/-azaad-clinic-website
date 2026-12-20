@@ -10,8 +10,9 @@ _ALLOWED_EXACT = {
     "ai-operating-center.js",
     "server/ai/provider-adapter.js",
     "server/ai/patient-assistant-public-answer.js",
+    "docs/AZAAD_AI_OPERATING_SYSTEM_2026-08-15.md",
 }
-_ALLOWED_PREFIXES = ("qa/", "docs/")
+_ALLOWED_PREFIXES = ()
 _ALLOWED_SUFFIXES = (".js", ".mjs", ".py", ".md")
 _SECRET_PATTERNS = (
     re.compile(r"AIza[0-9A-Za-z_-]{20,}"),
@@ -41,11 +42,7 @@ def _allowed_path(path_text: str) -> bool:
     path = PurePosixPath(path_text)
     if ".." in path.parts or "." in path.parts:
         return False
-    if path_text in _ALLOWED_EXACT:
-        return True
-    if not path_text.endswith(_ALLOWED_SUFFIXES):
-        return False
-    return any(path_text.startswith(prefix) for prefix in _ALLOWED_PREFIXES)
+    return path_text in _ALLOWED_EXACT
 
 
 def validate_patch(patch_text: str) -> dict:
@@ -82,9 +79,6 @@ def validate_patch(patch_text: str) -> dict:
             return {"allowed": False, "reason": "rename_or_path_mismatch", "paths": paths, "file_count": len(headers), "bytes": size}
         if not _allowed_path(new_path):
             return {"allowed": False, "reason": "path_outside_repair_allowlist", "paths": paths + [new_path], "file_count": len(headers), "bytes": size}
-        if new_path.startswith("qa/"):
-            if not new_path.endswith((".test.js", ".test.py", ".spec.js")) or not re.search(r"(?m)^--- /dev/null$", block):
-                return {"allowed": False, "reason": "only_new_test_files_may_be_added", "paths": paths + [new_path], "file_count": len(headers), "bytes": size}
         paths.append(new_path)
 
     return {
