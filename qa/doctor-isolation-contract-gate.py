@@ -15,7 +15,7 @@ clinical=read("api/_clinical-assessments.js")
 legacy_read=appts[appts.rfind("if(req.method!=='GET')"):]
 checks={
 "legacy appointments require authenticated doctor binding":"const doctorScope=identity.role==='DOCTOR'?String(identity.staff.doctor_id||''):null;" in legacy_read and "if(identity.role==='DOCTOR'&&!doctorScope)return json(res,{error:'doctor_binding_required'},403);" in legacy_read,
-"legacy appointment rows are filtered to the authenticated doctor":"(\${doctorScope}::uuid is null or b.doctor_id=\${doctorScope}::uuid)" in legacy_read,
+"legacy appointment rows are filtered to the authenticated doctor":"(${doctorScope}::uuid is null or b.doctor_id=${doctorScope}::uuid)" in legacy_read,
 
 "dashboard hydrates through canonical auth":"/api/admin-auth" in dashboard,
 "dashboard requires doctor identity":"doctor_id" in dashboard,
