@@ -43,6 +43,10 @@ if "generateAggregateNarrative({metrics:{total,byStatus:normalizedStatuses},loca
     raise SystemExit("Gemini provider must receive only normalized aggregate booking metrics")
 if "generateAggregateNarrative" in patient_api or "GEMINI_API_KEY" in patient_api:
     raise SystemExit("patient assistant must never call Gemini or forward patient prompts")
+for forbidden in ("https.request", "http.request", "XMLHttpRequest", "WebSocket", "DATABASE_URL", "NEON_API_KEY", "APPWRITE_API_KEY", "VERCEL_TOKEN", "SUPABASE_SERVICE_ROLE_KEY", "STRIPE_SECRET_KEY", "GITHUB_TOKEN", "GH_TOKEN", "AWS_SECRET_ACCESS_KEY", "GOOGLE_APPLICATION_CREDENTIALS"):
+    if forbidden in adapter:
+        raise SystemExit("Gemini aggregate adapter references a non-approved network or secret capability: " + forbidden)
+
 if "GEMINI_API_KEY" in ui or "generativelanguage.googleapis.com" in ui:
     raise SystemExit("Gemini credentials or provider calls must remain server-side")
 
