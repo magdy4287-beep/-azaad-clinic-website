@@ -35,7 +35,7 @@ missing = [name for name, marker in required.items() if marker not in adapter]
 if missing:
     raise SystemExit("Gemini provider gate failed: " + ", ".join(missing))
 
-urls = re.findall(r"https?://[^\\s'\\\"]+", adapter)
+urls = re.findall(r"https?://[A-Za-z0-9./_-]+", adapter)
 if urls != ["https://generativelanguage.googleapis.com/v1beta/interactions"] or adapter.count("fetchImpl(") != 1:
     raise SystemExit("Gemini adapter may call only the single approved Google Interactions endpoint")
 
