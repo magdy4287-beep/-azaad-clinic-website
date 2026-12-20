@@ -17,7 +17,7 @@
     if (!response.ok) throw new Error(body?.error || `HTTP ${response.status}`);
     return body;
   }
-  const statusKey = (value) => String(value || '').trim().toLowerCase().replace(/[\\s-]+/g, '_');
+  const statusKey = (value) => String(value || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
   const cards = (items) => items.map((item) => `<div class="item"><strong>${esc(item[0])}</strong><strong>${esc(item[1])}</strong></div>`).join('');
   const rcmStatus = (status) => ({ paid:'🟢 مدفوعة', partial:'🟡 جزئية', unpaid:'🔴 غير مدفوعة', overdue:'⏰ متأخرة' }[String(status || 'unpaid').toLowerCase()] || String(status || 'unpaid'));
   const rcmRows = (rows) => rows.length ? `<div class="table" style="overflow:auto;margin-top:14px"><table style="width:100%;min-width:1050px;border-collapse:collapse"><thead><tr><th>🧾 الفاتورة</th><th>المريض</th><th>🆔 MRN</th><th>🧑‍⚕️ الطبيب</th><th>📅 التاريخ</th><th>💰 الإجمالي</th><th>💳 المدفوع</th><th>⚠️ المتبقي</th><th>🚦 الحالة</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${esc(row.invoice_number || row.id)}</td><td>${esc(row.patient_name || '—')}</td><td>${esc(row.mrn || '—')}</td><td>${esc(row.doctor_name || '—')}</td><td>${esc(row.invoice_date || row.created_at?.slice(0,10) || '—')}</td><td>${money(row.total_amount)}</td><td>${money(row.paid_amount)}</td><td>${money(row.remaining_amount)}</td><td>${esc(rcmStatus(row.status))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">📭 لا توجد فواتير مطابقة.</div>';
