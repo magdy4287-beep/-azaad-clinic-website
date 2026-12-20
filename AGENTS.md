@@ -37,7 +37,7 @@ Never repeat a gate that already passed unless its inputs or dependencies change
 
 ## Cleanup / self-healing policy
 
-Self-healing is deterministic and evidence-driven: diagnostics identify the owner, root cause, and smallest safe remediation. Automatic source mutation from CI is prohibited. An agent may implement the remediation in an isolated change, run the affected gates, inspect failures, and iterate until the evidence is clean. Destructive database/provider actions require explicit human approval.
+Self-healing is deterministic and evidence-driven: diagnostics identify the owner, root cause, and smallest safe remediation. Automatic source mutation from CI is prohibited. The engineering agent may implement eligible code repairs in an isolated branch, run the affected gates, inspect failures, retry with a materially different strategy, and merge when automated checks and repository policy permit; it must not wait for `desertkings` or an administrator to approve routine code repairs. Production patient-data mutations, destructive database/provider operations, credential/secret changes, and irreversible actions are outside autonomous scope: stop, preserve evidence, apply safe code-level mitigation if possible, and report without requesting approval. Existing approval requirements for clinical/financial/business actions remain in force.
 
 ## Agent harness
 
