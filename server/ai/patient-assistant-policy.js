@@ -28,6 +28,11 @@ const PRIVATE_DOCUMENT_PATTERNS = [
   },
 ];
 
+const CLINICAL_ADVICE_PATTERNS = [
+  /\b(diagnos(?:e|is)|prescri(?:be|ption)|dosage|dose|treatment plan|what medicine|which medication|should i take)\b/i,
+  /ما\s*تشخيص|شخص\s*حالتي|ايه\s*عندي|ماذا\s*اعاني|اعراض|أعراض|دواء|جرعة|علاج|اخد\s*ايه|آخذ\s*ماذا|هل\s*اتناول/i,
+];
+
 export function classifyPatientAssistantRequest(input) {
   const message = String(input ?? '').normalize('NFKC').trim();
   if (!message) return { allowed: false, reason: 'empty_request' };
@@ -43,6 +48,19 @@ export function classifyPatientAssistantRequest(input) {
         message: rule.message,
       };
     }
+  }
+
+  if (CLINICAL_ADVICE_PATTERNS.some((pattern) => pattern.test(message))) {
+    return {
+      allowed: false,
+      reason: 'clinical_advice',
+      patient_record_lookup: false,
+      invoice_lookup: false,
+      message: {
+        ar: 'لا يقدم مساعد العيادة تشخيصًا أو وصف أدوية أو تحديد جرعات أو تعديلًا للعلاج. يرجى التواصل مع الطبيب المختص. في حالة الطوارئ، توجه إلى أقرب قسم طوارئ.',
+        en: 'The clinic assistant cannot diagnose, prescribe medication, recommend dosages, or change treatment. Please contact your clinician. For emergencies, go to the nearest emergency department.',
+      },
+    };
   }
 
   return {
