@@ -22,13 +22,18 @@ jobs:
         run: python3 qa/ai-operating-system-gate.py
       - name: Validate patient assistant private-document boundary
         run: python3 qa/patient-assistant-private-data-gate.py
+      - name: Validate AI capability registry boundary
+        run: python3 qa/ai-capability-registry-gate.py
       - name: Run patient assistant privacy and API tests
-        run: node --test qa/patient-assistant-policy.test.js qa/patient-assistant-api.test.js qa/patient-assistant-public-answer.test.js
+        run: node --test qa/patient-assistant-policy.test.js qa/patient-assistant-api.test.js qa/patient-assistant-public-answer.test.js qa/ai-capability-registry.test.js
       - name: Validate patient assistant JavaScript syntax
         run: |
           node --check server/ai/patient-assistant-policy.js
           node --check server/ai/patient-assistant-public-answer.js
           node --check server/ai/patient-assistant-public-context.js
+          node --check server/ai/capability-registry.js
           node --check server/api/platform-patient-assistant.js
+          node --check server/api/platform-ai-insights.js
+          node --check ai-operating-center.js
           node --check patient-assistant.js
           node --check "api/[...route].js"

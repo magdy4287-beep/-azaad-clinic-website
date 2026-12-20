@@ -33,6 +33,7 @@
         headers: { Accept: 'application/json' }
       });
       const body = await response.json().catch(() => ({}));
+      if (response.status === 401 || response.status === 403) return { forbidden: true };
       if (!response.ok) return { insights: [], fallback: true };
       return body;
     } catch (_) {
@@ -77,7 +78,7 @@
     </div>`;
     document.querySelector('.admin').appendChild(host);
     const roles = document.getElementById('azaadAiRoles');
-    roles.innerHTML = ROLES.map(([id, icon, title, desc]) => `<article class="ai-role" data-ai-role="${id}"><div class="ai-icon">${icon}</div><div><h4>${esc(title)}</h4><p>${esc(desc)}</p><div class="ai-status">🟢 ${text('مساعد استشاري — موافقة بشرية مطلوبة','Advisory — human approval required')}</div></div></article>`).join('');
+    roles.innerHTML = ROLES.map(([id, icon, title, desc]) => `<article class="ai-role" data-ai-role="${id}"><div class="ai-icon">${icon}</div><div><h4>${esc(title)}</h4><p>${esc(desc)}</p><div class="ai-status">🟢 ${text('مساعد استشاري للقراءة فقط — لا ينفذ تغييرات','Read-only advisory — no actions executed')}</div></div></article>`).join('');
     document.getElementById('azaadAiRefresh').addEventListener('click', refresh);
     refresh();
   }
@@ -87,6 +88,7 @@
     if (!box) return;
     box.innerHTML = `<div class="ai-empty">⏳ ${text('جاري تحليل البيانات المتاحة...','Analyzing available data...')}</div>`;
     const result = await insights();
+    if (result?.forbidden) { document.getElementById('azaadAiOperatingCenter')?.remove(); return; }
     const list = Array.isArray(result?.insights) ? result.insights : [];
     if (!list.length) {
       box.innerHTML = `<div class="ai-empty">🟢 ${text('لا توجد رؤى جديدة. التشغيل الأساسي مستمر بدون AI.','No new insights. Core operations continue without AI.')}</div>`;
