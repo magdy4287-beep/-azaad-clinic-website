@@ -94,6 +94,7 @@ class VerificationPolicyTests(unittest.TestCase):
     def test_allows_only_known_non_shell_verification_commands(self):
         self.assertTrue(validate_command(["node", "--test", "qa/example.test.js"])["allowed"])
         self.assertTrue(validate_command(["python3", "qa/engineering-agent-core.test.py"])["allowed"])
+        self.assertTrue(validate_command(["node", "--check", "ai-operating-center.js"])["allowed"])
         self.assertFalse(validate_command(["bash", "-c", "rm -rf ."])["allowed"])
         self.assertFalse(validate_command("node --test qa/example.test.js")["allowed"])
 
