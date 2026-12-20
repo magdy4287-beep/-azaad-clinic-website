@@ -88,14 +88,14 @@ test('privileged Admin identity can activate and render every current Admin navi
 
   const role = await authenticate(page);
   await page.waitForTimeout(1000);
-  const visiblePanels = await page.locator('.tabs .tab[data-panel]:visible').evaluateAll(nodes =>
+  const visiblePanels = await page.locator('.admin-tree .tab[data-panel]:visible').evaluateAll(nodes =>
     nodes.map(node => node.getAttribute('data-panel')).filter(Boolean)
   );
 
   expect(visiblePanels.length, 'Privileged Admin navigation must expose panels').toBeGreaterThan(0);
   for (const domain of REQUIRED_DOMAINS) {
     expect(visiblePanels, `Role ${role} must expose ${domain.name} panel ${domain.panel}`).toContain(domain.panel);
-    const button = page.locator(`.tabs .tab[data-panel="${domain.panel}"]:visible`).first();
+    const button = page.locator(`.admin-tree .tab[data-panel="${domain.panel}"]:visible`).first();
     await expect(button, `${domain.name} navigation control must be visible`).toBeVisible();
     await button.click();
 
