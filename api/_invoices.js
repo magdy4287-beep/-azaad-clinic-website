@@ -39,9 +39,9 @@ async function authorize(req) {
   if (!databaseUrl) return null;
   const sql = neon(databaseUrl);
   const rows = await sql`
-    select id, auth_user_id, full_name, role, active
+    select id, auth_user_id, full_name, role, active, account_status
     from public.clinic_staff
-    where auth_user_id = ${user.$id} and active = true
+    where auth_user_id = ${user.$id} and active = true and account_status = 'active'
     limit 1
   `;
   const staff = rows[0];
