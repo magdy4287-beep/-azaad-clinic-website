@@ -238,7 +238,7 @@ Never report “fixed” solely because code was changed or a PR was created.
 
 ## 12. Implementation sequencing — planning outline only
 
-The subsequent implementation plan should sequence work behind explicit review gates:
+The implementation work should sequence behind automated safety gates; human approvals remain only for separate clinical/financial/business actions that already require them:
 
 1. Repository and architecture discovery; threat model and capability inventory.
 2. Provider adapter and deterministic fallback, with secret and telemetry controls.
