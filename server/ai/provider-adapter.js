@@ -3,8 +3,7 @@
  * Never accepts patient prompts, names, records, invoices, or booking identifiers.
  * Disabled unless a free-tier project with billing disabled is explicitly attested.
  */
-const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-const GEMINI_MODEL = 'gemini-3.8-flash';
+const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent';
 const ALLOWED_STATUSES = new Set(['pending', 'confirmed', 'completed', 'cancelled', 'no_show', 'unknown', 'other']);
 const FORBIDDEN_OUTPUT = /\b(patient|patients|medical|diagnos(?:e|is)|prescrib|medicat|invoice|payment|refund|contact|call|email|phone|send|individual)\b|مريض|مرضى|تشخيص|دواء|فاتورة|مدفوعات|اتصل|تواصل/i;
 const EMAIL_OR_PHONE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|(?<!\w)(?:\+?\d[\d\s().-]{7,}\d)(?!\w)/i;
@@ -26,14 +25,12 @@ function validateMetrics(metrics) {
 }
 
 function outputText(response) {
-  if (typeof response?.output_text === 'string') return response.output_text;
-  const steps = Array.isArray(response?.steps) ? response.steps : [];
-  const texts = steps
-    .filter((step) => step?.type === 'model_output')
-    .flatMap((step) => Array.isArray(step.content) ? step.content : [])
-    .filter((part) => part?.type === 'text' && typeof part.text === 'string')
-    .map((part) => part.text);
-  return texts.at(-1) || '';
+  const parts = response?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return '';
+  return parts
+    .filter((part) => typeof part?.text === 'string')
+    .map((part) => part.text)
+    .join('\\n');
 }
 
 function validateSummary(text, metrics) {
@@ -82,7 +79,10 @@ export async function generateAggregateNarrative({
         'content-type': 'application/json',
         'x-goog-api-key': String(env.GEMINI_API_KEY).trim(),
       },
-      body: JSON.stringify({ model: GEMINI_MODEL, input }),
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: input }] }],
+        generationConfig: { responseMimeType: 'application/json' },
+      }),
       signal: AbortSignal.timeout(8000),
     });
     if (!response?.ok) return localFallback('provider_unavailable');
