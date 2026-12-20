@@ -10,8 +10,7 @@ from incident_fingerprint import sanitize_text
 from patch_policy import validate_patch
 from retry_policy import STRATEGIES
 
-ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
-MODEL = "gemini-3.8-flash"
+ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent"
 ALLOWED_CONTEXT_FILES = {
     "ai-operating-center.js",
     "server/ai/provider-adapter.js",
@@ -21,16 +20,12 @@ ALLOWED_CONTEXT_FILES = {
 
 
 def _extract_text(payload: dict) -> str:
-    if isinstance(payload.get("output_text"), str):
-        return payload["output_text"]
-    texts = []
-    for step in payload.get("steps", []):
-        if step.get("type") != "model_output":
-            continue
-        for part in step.get("content", []):
-            if part.get("type") == "text" and isinstance(part.get("text"), str):
-                texts.append(part["text"])
-    return texts[-1] if texts else ""
+    candidates = payload.get("candidates", [])
+    if not candidates:
+        return ""
+    parts = candidates[0].get("content", {}).get("parts", [])
+    texts = [part.get("text", "") for part in parts if isinstance(part.get("text"), str)]
+    return "\\n".join(texts)
 
 
 def generate_patch(incident: dict, files: dict[str, str], strategy: str, env=None, opener=urlopen) -> dict:
@@ -77,7 +72,7 @@ def generate_patch(incident: dict, files: dict[str, str], strategy: str, env=Non
     }
     request = Request(
         ENDPOINT,
-        data=json.dumps({"model": MODEL, "input": json.dumps(prompt, ensure_ascii=False)}).encode("utf-8"),
+        data=json.dumps({\n            "contents": [{"role": "user", "parts": [{"text": json.dumps(prompt, ensure_ascii=False)}]}],\n            "generationConfig": {"responseMimeType": "application/json"},\n        }).encode("utf-8"),
         headers={
             "content-type": "application/json",
             "x-goog-api-key": str(environment["GEMINI_API_KEY"]).strip(),
