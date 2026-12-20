@@ -191,8 +191,10 @@ UPDATE public.clinic_role_permissions
 SET allowed = CASE
   WHEN action_key IN ('marketing', 'marketing_analytics', 'campaign', 'campaigns', 'lead', 'content_create', 'content_review')
     THEN role IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING')
-  WHEN action_key IN ('social_media', 'content_approve', 'content_publish')
+  WHEN action_key = 'social_media'
     THEN role IN ('OWNER', 'ADMIN')
+  WHEN action_key IN ('content_approve', 'content_publish')
+    THEN role IN ('OWNER', 'ADMIN', 'MANAGER')
   ELSE allowed
 END
 WHERE action_key IN ('marketing', 'marketing_analytics', 'campaign', 'campaigns', 'lead',
