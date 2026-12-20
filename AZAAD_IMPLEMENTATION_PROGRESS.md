@@ -25,6 +25,9 @@ All evidence in this checkpoint is bound to `e7363764d40bf44d3b8a2731b3752da3806
 
 **Production deployment: READY. Exact-SHA Browser E2E: PASS. Privileged 19-panel activation/rendering: PASS. Full-domain interactive CRUD certification: NOT PROVEN.**
 
+**Cross-cutting authorization blocker discovered after this checkpoint:** seven Appwrite → Neon API identity lookups were missing the explicit `account_status='active'` predicate. The regression test observed 7/7 expected failures before the fix; the current candidate PR #157 reports 28/28 auth-boundary checks passed. PR #157 remains unmerged because the Vercel GitHub status is still pending despite a READY Preview and successful build verifier. Do not treat the security correction as released until PR #157 is merged and main is reverified.
+
+
 ### Active next workstream — issue #89
 
 The remaining work is to prove real authenticated data access and permitted operations for each domain, without mistaking panel visibility or generic API availability for domain ownership.
