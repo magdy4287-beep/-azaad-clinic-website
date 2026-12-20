@@ -63,7 +63,7 @@ USING (
       AND s.active = true AND s.account_status = 'active'
       AND (
         upper(s.role) IN ('OWNER', 'ADMIN')
-        OR (upper(s.role) IN ('MANAGER', 'MARKETING') AND active = true AND archived_at IS NULL)
+        OR (upper(s.role) IN ('MANAGER', 'MARKETING') AND public.clinic_marketing_channels.active = true AND public.clinic_marketing_channels.archived_at IS NULL)
       )
   )
 );
