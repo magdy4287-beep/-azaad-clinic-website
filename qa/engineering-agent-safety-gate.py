@@ -9,6 +9,8 @@ FILES = {
     "repair": ROOT / "scripts/engineering-agent/repair_policy.py",
     "verification": ROOT / "scripts/engineering-agent/verification.py",
     "rollback": ROOT / "scripts/engineering-agent/rollback_policy.py",
+    "diagnostics": ROOT / "scripts/engineering-agent/diagnostics.py",
+    "report": ROOT / "scripts/engineering-agent/report.py",
 }
 for name, path in FILES.items():
     if not path.exists():
@@ -18,6 +20,8 @@ retry = FILES["retry"].read_text(encoding="utf-8")
 repair = FILES["repair"].read_text(encoding="utf-8")
 verification = FILES["verification"].read_text(encoding="utf-8")
 rollback = FILES["rollback"].read_text(encoding="utf-8")
+diagnostics = FILES["diagnostics"].read_text(encoding="utf-8")
+report = FILES["report"].read_text(encoding="utf-8")
 
 checks = {
     "bounded three-strategy retry": "DEFAULT_MAX_ATTEMPTS = 3" in retry,
@@ -29,6 +33,8 @@ checks = {
     "command allowlist": "command_not_allowlisted" in verification,
     "no shell execution": "shell=True" not in verification,
     "production data never auto-rewritten": "stop_and_preserve_production_data" in rollback,
+    "root cause uses structured evidence": "failure_code" in diagnostics and "error_message" not in diagnostics,
+    "report excludes free-form hypothesis": "hypothesis" not in report and "human_approval_required" in report,
 }
 missing = [name for name, passed in checks.items() if not passed]
 if missing:
