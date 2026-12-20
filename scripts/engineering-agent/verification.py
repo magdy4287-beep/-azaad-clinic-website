@@ -17,6 +17,9 @@ def _safe_repo_path(value: str, suffixes: tuple[str, ...]) -> bool:
     )
 
 
+_SAFE_NODE_CHECK_EXACT = {"ai-operating-center.js"}
+
+
 def validate_command(argv) -> dict:
     if not isinstance(argv, list) or not argv or not all(isinstance(item, str) for item in argv):
         return {"allowed": False, "reason": "argv_array_required"}
@@ -29,7 +32,7 @@ def validate_command(argv) -> dict:
             return {"allowed": True, "reason": "allowlisted_node_tests"}
 
     if command == "node" and len(argv) >= 3 and argv[1] == "--check":
-        if all(_safe_repo_path(item, (".js", ".mjs")) for item in argv[2:]):
+        if all(_safe_repo_path(item, (".js", ".mjs")) or item in _SAFE_NODE_CHECK_EXACT for item in argv[2:]):
             return {"allowed": True, "reason": "allowlisted_node_syntax_check"}
 
     if command == "python3" and len(argv) == 2 and _safe_repo_path(argv[1], (".py",)):
