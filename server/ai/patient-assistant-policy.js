@@ -29,8 +29,8 @@ const PRIVATE_DOCUMENT_PATTERNS = [
 ];
 
 const CLINICAL_ADVICE_PATTERNS = [
-  /\b(diagnos(?:e|is)|prescri(?:be|ption)|dosage|dose|treatment plan|what medicine|which medication|should i take)\b/i,
-  /ما\s*تشخيص|شخص\s*حالتي|ايه\s*عندي|ماذا\s*اعاني|اعراض|أعراض|دواء|جرعة|علاج|اخد\s*ايه|آخذ\s*ماذا|هل\s*اتناول/i,
+  /\b(diagnos(?:e|is)|prescri(?:be|ption)|dosage|dose|treatment plan|what medicine|which medication|should i take|symptom|symptoms|chest pain|shortness of breath|fever|headache|bleeding|i have pain)\b/i,
+  /ما\s*تشخيص|شخص\s*حالتي|ايه\s*عندي|ماذا\s*اعاني|اعراض|أعراض|اشعر|أشعر|عندي\s*(?:ألم|وجع|حرارة|سخونية|صداع|نزيف|ضيق\s*نفس)|دواء|جرعة|علاج|اخد\s*ايه|آخذ\s*ماذا|هل\s*اتناول/i,
 ];
 
 export function classifyPatientAssistantRequest(input) {
