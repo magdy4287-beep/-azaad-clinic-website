@@ -13,10 +13,12 @@ LAZY = {
     ],
     "doctors": ["doctors-center-v2.js", "doctor-staff-binding.js", "doctor-staff-convert.js"],
     "services": ["services-center-v2.js"],
-    "schedules": ["scheduling-v2.js"],
+    "schedules": ["scheduling-v2.js", "admin-scheduling-management.js"],
+    "holidays": ["admin-scheduling-management.js"],
+    "hours": ["admin-scheduling-management.js"],
     "posts": ["marketing-studio-v4.js", "marketing-intelligence-loader.js"],
     "staff": ["staff-management.js"],
-    "settings": [],
+    "settings": ["admin-scheduling-management.js"],
     "calendar": ["admin-calendar-center.js"],
 }
 
