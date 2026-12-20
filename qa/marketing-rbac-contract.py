@@ -6,6 +6,7 @@ api = (ROOT / "server/api/marketing.js").read_text(encoding="utf-8")
 migration = (ROOT / "migrations/20261220_marketing_rbac_channel_lifecycle.sql").read_text(encoding="utf-8")
 studio = (ROOT / "marketing-studio-v4.js").read_text(encoding="utf-8")
 roles = (ROOT / "azaad-role-experience.js").read_text(encoding="utf-8")
+registry = (ROOT / "docs/AZAAD_WORKFLOW_OWNERSHIP_REGISTRY.md").read_text(encoding="utf-8")
 
 checks = {
     "marketing API allowlist excludes unrelated roles": "new Set(['OWNER', 'ADMIN', 'MANAGER', 'MARKETING'])" in api,
@@ -28,6 +29,7 @@ checks = {
     "RLS restricts central channel writes to OWNER ADMIN": "upper(s.role) IN ('OWNER', 'ADMIN')" in migration,
     "role permissions reserve social media and approval for management": "WHEN action_key = 'social_media'" in migration and "THEN role IN ('OWNER', 'ADMIN')" in migration,
     "role contract is documented": (ROOT / 'docs/AZAAD_MARKETING_RBAC_CONTRACT.md').is_file(),
+    "new workflow is registered in canonical ownership map": "azaad-marketing-rbac-gate.yml" in registry,
     "marketing studio consumes server capabilities": "get('capabilities')" in studio and "state.capabilities.channels" in studio,
     "marketing studio hides channel management without capability": "canManage?'<div class=\"m4-actions\"" in studio,
     "management approval remains separate from marketing publishing": "WHEN action_key IN ('content_approve', 'content_publish')" in migration and "THEN role IN ('OWNER', 'ADMIN', 'MANAGER')" in migration,
