@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -7,6 +8,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "engineering-agent"))
 
 from event_policy import evaluate_workflow_event, select_context_files, repair_branch_name
 from gemini_repair import generate_patch
+from runner import build_repair_plan
 
 
 def event(**overrides):
@@ -146,6 +148,21 @@ class GeminiRepairAdapterTests(unittest.TestCase):
             opener=lambda *args, **kwargs: (_ for _ in ()).throw(OSError("provider offline")),
         )
         self.assertEqual(failed["status"], "unavailable")
+
+
+class RepairPlanTests(unittest.TestCase):
+    def test_plan_uses_only_allowlisted_step_metadata_and_safe_context(self):
+        candidate = event()
+        jobs = [{
+            "job": "AI Operating System Gate",
+            "step": "Validate Gemini provider privacy and free-tier boundary",
+            "error_message": "patient Jane Doe should never be copied",
+        }]
+        plan = build_repair_plan(candidate, jobs, "magdy4287-beep/-azaad-clinic-website")
+        self.assertEqual(plan["status"], "ready")
+        self.assertEqual(plan["context_files"], ["server/ai/provider-adapter.js"])
+        self.assertNotIn("error_message", plan["incident"])
+        self.assertNotIn("Jane Doe", json.dumps(plan["incident"]))
 
 if __name__ == "__main__":
     unittest.main()
