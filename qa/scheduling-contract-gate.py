@@ -14,6 +14,14 @@ checks={
  "waiting list boundary": "ADD_WAITING" in schedule and "ASSIGN_WAITING" in schedule,
  "scheduling is lazy-owned": '"schedules":' in lazy and "scheduling-v2.js" in lazy,
  "no legacy transform required": "TRANSFORM_STEPS=[]" in (ROOT/"qa/vercel-build.py").read_text(encoding="utf-8"),
+ "UI sends explicit table contracts": all(f"&table={name}" in schedule for name in ("doctors","services","bookings","waiting")),
+ "UI requests separate scheduling resources": "Promise.all([api(" in schedule and "bookings.rows||[]" in schedule,
+ "doctor identity is resolved from authenticated staff row": "identity.staff.doctor_id" in api and "doctor_binding_required" in api,
+ "doctor booking rows are server-scoped": "b.doctor_id=${doctorScope}::uuid" in api,
+ "doctor schedule rows are server-scoped": "doctor_id=${doctorScope}::uuid" in api,
+ "doctor waiting list is server-scoped": "preferred_doctor_id=${doctorScope}::uuid" in api and "any(alternative_doctor_ids)" in api,
+ "doctor patient search is denied server-side": "if(identity.role==='DOCTOR')return json(res,{error:'forbidden'},403)" in api,
+ "doctor write actions remain denied": "['OWNER','ADMIN','MANAGER','SECRETARY','RECEPTION'].includes(identity.role)" in api,
 }
 for n,ok in checks.items(): print(("PASS" if ok else "FAIL")+": "+n)
 bad=[n for n,ok in checks.items() if not ok]
