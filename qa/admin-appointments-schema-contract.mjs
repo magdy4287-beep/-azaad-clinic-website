@@ -4,9 +4,9 @@ import { readFile } from 'node:fs/promises';
 const calendarSource = await readFile(new URL('../admin-calendar-center.js', import.meta.url), 'utf8');
 const adminSource = await readFile(new URL('../admin.js', import.meta.url), 'utf8');
 for (const [label, source, needle] of [
-  ['calendar month view', calendarSource, "data-calendar-view=\\"month\\""],
-  ['calendar week view', calendarSource, "data-calendar-view=\\"week\\""],
-  ['calendar day view', calendarSource, "data-calendar-view=\\"day\\""],
+  ['calendar month view', calendarSource, 'data-calendar-view="month"'],
+  ['calendar week view', calendarSource, 'data-calendar-view="week"'],
+  ['calendar day view', calendarSource, 'data-calendar-view="day"'],
   ['calendar doctor filter', calendarSource, 'calendarDoctorFilter'],
   ['calendar status filter', calendarSource, 'calendarStatusFilter'],
   ['calendar search filter', calendarSource, 'calendarSearchFilter'],
@@ -16,6 +16,14 @@ for (const [label, source, needle] of [
   ['admin booking page offset', adminSource, 'offset=']
 ]) {
   if (!source.includes(needle)) throw new Error(`FAIL-CLOSED: missing Calendar contract: ${label}`);
+}
+
+for (const [label, needle] of [
+  ['admin appointments offset pagination', 'requestedOffset'],
+  ['admin appointments has-more metadata', 'has_more:hasMore'],
+  ['stable pagination tie-breaker', 'b.id asc']
+]) {
+  if (!apiSource.includes(needle)) throw new Error(`FAIL-CLOSED: missing Admin API pagination contract: ${label}`);
 }
 
 const apiSource = await readFile(new URL('../api/_admin-appointments.js', import.meta.url), 'utf8');
