@@ -7,6 +7,7 @@ on:
     paths:
       - "scripts/engineering-agent/**"
       - "qa/engineering-agent-core.test.py"
+      - "qa/engineering-agent-runner.test.py"
       - "qa/engineering-agent-safety-gate.py"
       - ".github/workflows/azaad-engineering-agent-gate.yml"
   push:
@@ -30,6 +31,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Run autonomous engineering policy tests
         run: python3 qa/engineering-agent-core.test.py
+      - name: Run autonomous engineering runner policy tests
+        run: python3 qa/engineering-agent-runner.test.py
       - name: Run autonomous engineering static safety gate
         run: python3 qa/engineering-agent-safety-gate.py
       - name: Compile engineering agent modules
