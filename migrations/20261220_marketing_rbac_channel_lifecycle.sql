@@ -257,6 +257,14 @@ BEGIN
       'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR DELETE TO authenticated USING (false)',
       policy_name, table_name
     );
+    IF table_name = 'clinic_marketing_campaign_posts' THEN
+      policy_name := table_name || '_marketing_no_update';
+      EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', policy_name, table_name);
+      EXECUTE format(
+        'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR UPDATE TO authenticated USING (false) WITH CHECK (false)',
+        policy_name, table_name
+      );
+    END IF;
   END LOOP;
 END $;
 
