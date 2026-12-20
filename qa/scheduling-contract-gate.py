@@ -25,7 +25,9 @@ checks={
  "doctor mutation controls are hidden in scheduling UI": "const canMutate=['OWNER','ADMIN','MANAGER','SECRETARY','RECEPTION']" in schedule and "${canMutate?" in schedule,
  "doctor write actions remain denied": "['OWNER','ADMIN','MANAGER','SECRETARY','RECEPTION'].includes(identity.role)" in api,
  "waiting list reads use real database statuses": "status in ('pending','contacted')" in api,
- "waiting list creation uses allowed status": "'pending',${Number(pos[0].position)},'admin',now()" in api,
+ "waiting list creation uses allowed status and source": "'pending',${Number(pos[0].position)},'manual',now()" in api,
+ "booking creation uses allowed status": "appointment_time},'pending','unpaid'" in api,
+ "waiting conversion uses allowed booking status": "appointment_time},'pending','unpaid',now(),now())" in api,
  "waiting conversion uses allowed status and booking link": "status='converted',converted_booking_id=${b[0].id}" in api,
  "waiting assignment UI supplies doctor date and time": "data-wdate=" in schedule and "data-wtime=" in schedule and "data-wdoctor=" in schedule,
 }
