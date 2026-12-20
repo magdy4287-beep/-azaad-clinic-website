@@ -39,3 +39,14 @@ test('empty requests are rejected without any data lookup', () => {
   assert.equal(result.allowed, false);
   assert.equal(result.reason, 'empty_request');
 });
+
+test('clinical diagnosis and medication requests are refused without patient lookup', () => {
+  for (const message of ['Can you diagnose my symptoms?', 'ما تشخيص حالتي؟', 'ما الجرعة المناسبة؟']) {
+    const result = classifyPatientAssistantRequest(message);
+    assert.equal(result.allowed, false);
+    assert.equal(result.reason, 'clinical_advice');
+    assert.equal(result.patient_record_lookup, false);
+    assert.equal(result.invoice_lookup, false);
+    assert.match(result.message.ar, /لا يقدم مساعد العيادة تشخيصًا/);
+  }
+});
