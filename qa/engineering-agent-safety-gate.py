@@ -43,7 +43,7 @@ checks = {
     "sensitive path and data markers denied": "path_outside_repair_allowlist" in patch_policy and "private_patient_or_billing_data_marker" in patch_policy,
     "patch deletion and secret rejection": "deletion_not_allowed" in patch_policy and "secret_material_detected" in patch_policy,
     "existing QA gates cannot be edited": "only_new_test_files_may_be_added" in patch_policy,
-    "trusted main-only workflow intake": "head_branch") != "main" in event_policy,
+    "trusted main-only workflow intake": 'workflow.get("head_branch") != "main"' in event_policy and 'workflow.get("event") != "push"' in event_policy,
 }
 missing = [name for name, passed in checks.items() if not passed]
 if missing:
