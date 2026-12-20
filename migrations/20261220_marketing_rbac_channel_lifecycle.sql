@@ -63,7 +63,7 @@ USING (
       AND s.active = true AND s.account_status = 'active'
       AND (
         upper(s.role) IN ('OWNER', 'ADMIN')
-        OR (upper(s.role) = 'MARKETING' AND active = true AND archived_at IS NULL)
+        OR (upper(s.role) IN ('MANAGER', 'MARKETING') AND active = true AND archived_at IS NULL)
       )
   )
 );
@@ -101,12 +101,12 @@ ON public.clinic_marketing_campaigns FOR ALL TO authenticated
 USING (
   EXISTS (SELECT 1 FROM public.clinic_staff s
     WHERE s.auth_user_id = (SELECT auth.uid()) AND s.active = true
-      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MARKETING'))
+      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 )
 WITH CHECK (
   EXISTS (SELECT 1 FROM public.clinic_staff s
     WHERE s.auth_user_id = (SELECT auth.uid()) AND s.active = true
-      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MARKETING'))
+      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 );
 
 DROP POLICY IF EXISTS clinic_marketing_campaign_channels_staff ON public.clinic_marketing_campaign_channels;
@@ -116,12 +116,12 @@ ON public.clinic_marketing_campaign_channels FOR ALL TO authenticated
 USING (
   EXISTS (SELECT 1 FROM public.clinic_staff s
     WHERE s.auth_user_id = (SELECT auth.uid()) AND s.active = true
-      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MARKETING'))
+      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 )
 WITH CHECK (
   EXISTS (SELECT 1 FROM public.clinic_staff s
     WHERE s.auth_user_id = (SELECT auth.uid()) AND s.active = true
-      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MARKETING'))
+      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 );
 
 DROP POLICY IF EXISTS clinic_marketing_campaign_posts_staff ON public.clinic_marketing_campaign_posts;
@@ -131,12 +131,12 @@ ON public.clinic_marketing_campaign_posts FOR ALL TO authenticated
 USING (
   EXISTS (SELECT 1 FROM public.clinic_staff s
     WHERE s.auth_user_id = (SELECT auth.uid()) AND s.active = true
-      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MARKETING'))
+      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 )
 WITH CHECK (
   EXISTS (SELECT 1 FROM public.clinic_staff s
     WHERE s.auth_user_id = (SELECT auth.uid()) AND s.active = true
-      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MARKETING'))
+      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 );
 
 DROP POLICY IF EXISTS marketing_posts_management_insert ON public.clinic_marketing_posts;
@@ -148,12 +148,12 @@ ON public.clinic_marketing_posts FOR ALL TO authenticated
 USING (
   EXISTS (SELECT 1 FROM public.clinic_staff s
     WHERE s.auth_user_id = (SELECT auth.uid()) AND s.active = true
-      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MARKETING'))
+      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 )
 WITH CHECK (
   EXISTS (SELECT 1 FROM public.clinic_staff s
     WHERE s.auth_user_id = (SELECT auth.uid()) AND s.active = true
-      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MARKETING'))
+      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 );
 
 DROP POLICY IF EXISTS clinic_marketing_publications_staff ON public.clinic_marketing_publications;
@@ -163,12 +163,12 @@ ON public.clinic_marketing_publications FOR ALL TO authenticated
 USING (
   EXISTS (SELECT 1 FROM public.clinic_staff s
     WHERE s.auth_user_id = (SELECT auth.uid()) AND s.active = true
-      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MARKETING'))
+      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 )
 WITH CHECK (
   EXISTS (SELECT 1 FROM public.clinic_staff s
     WHERE s.auth_user_id = (SELECT auth.uid()) AND s.active = true
-      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MARKETING'))
+      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 );
 
 DROP POLICY IF EXISTS clinic_leads_permission ON public.clinic_marketing_leads;
@@ -178,19 +178,19 @@ ON public.clinic_marketing_leads FOR ALL TO authenticated
 USING (
   EXISTS (SELECT 1 FROM public.clinic_staff s
     WHERE s.auth_user_id = (SELECT auth.uid()) AND s.active = true
-      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MARKETING'))
+      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 )
 WITH CHECK (
   EXISTS (SELECT 1 FROM public.clinic_staff s
     WHERE s.auth_user_id = (SELECT auth.uid()) AND s.active = true
-      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MARKETING'))
+      AND s.account_status = 'active' AND upper(s.role) IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING'))
 );
 
 -- Keep the central role-permission catalogue aligned with the server policy.
 UPDATE public.clinic_role_permissions
 SET allowed = CASE
   WHEN action_key IN ('marketing', 'marketing_analytics', 'campaign', 'campaigns', 'lead', 'content_create', 'content_review')
-    THEN role IN ('OWNER', 'ADMIN', 'MARKETING')
+    THEN role IN ('OWNER', 'ADMIN', 'MANAGER', 'MARKETING')
   WHEN action_key IN ('social_media', 'content_approve', 'content_publish')
     THEN role IN ('OWNER', 'ADMIN')
   ELSE allowed
