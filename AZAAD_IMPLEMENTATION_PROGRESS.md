@@ -1,5 +1,16 @@
 # AZAAD — Implementation Progress
 
+## Latest mainline verification — PR #157
+
+- Latest mainline merge commit: `4a9670144f64e9978f12455ab8e5316dac0906e8` (PR #157, active-staff authorization enforcement across seven protected API identity lookups).
+- GitHub commit Check Runs: **25/25 completed successfully**.
+- Push-triggered workflow runs: **20 successful; 1 Clinical AI workflow run reported failure with zero jobs**, so that run provides no job-level test evidence and remains a separate CI investigation item.
+- GitHub Vercel commit status: **success** — “Deployment has completed” for this exact merge commit. The Vercel API detail endpoint was not accessible to the connected integration during this verification, so this records GitHub's deployment status rather than an independently inspected Vercel deployment record.
+- The seven-path `account_status='active'` correction is now merged; the previous PR #157 “unmerged/release blocker” wording below is superseded by this checkpoint.
+- Full-domain authenticated CRUD certification remains **NOT PROVEN**; the 19-panel navigation inventory and 28 hospital-level business domains remain distinct.
+
+
+
 ## Current verified mainline checkpoint
 
 - Canonical branch: `main`
@@ -25,7 +36,7 @@ All evidence in this checkpoint is bound to `e7363764d40bf44d3b8a2731b3752da3806
 
 **Production deployment: READY. Exact-SHA Browser E2E: PASS. Privileged 19-panel activation/rendering: PASS. Full-domain interactive CRUD certification: NOT PROVEN.**
 
-**Cross-cutting authorization blocker discovered after this checkpoint:** seven Appwrite → Neon API identity lookups were missing the explicit `account_status='active'` predicate. The regression test observed 7/7 expected failures before the fix; the current candidate PR #157 reports 28/28 auth-boundary checks passed. PR #157 remains unmerged because the Vercel GitHub status is still pending despite a READY Preview and successful build verifier. Do not treat the security correction as released until PR #157 is merged and main is reverified.
+**Cross-cutting authorization blocker discovered after this checkpoint:** seven Appwrite → Neon API identity lookups were missing the explicit `account_status='active'` predicate. The regression test observed 7/7 expected failures before the fix; the current candidate PR #157 reports 28/28 auth-boundary checks passed. PR #157 has since merged as `4a9670144f64e9978f12455ab8e5316dac0906e8`. The exact merge commit has 25/25 successful GitHub Check Runs and a successful Vercel commit status (“Deployment has completed”).
 
 
 ### Active next workstream — issue #89
