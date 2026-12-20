@@ -30,7 +30,7 @@ function outputText(response) {
   return parts
     .filter((part) => typeof part?.text === 'string')
     .map((part) => part.text)
-    .join('\\n');
+    .join('\n');
 }
 
 function validateSummary(text, metrics) {
