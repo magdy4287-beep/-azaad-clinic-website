@@ -54,7 +54,7 @@ if(resource==='scheduling'){
   if(!readRoles.includes(identity.role))return json(res,{error:'forbidden'},403);
   const table=String(url.searchParams.get('table')||'').toLowerCase();
   const schedulingDoctorScope=identity.role==='DOCTOR'?String(identity.staff.doctor_id||''):null;
-  const managerDepartment=String(identity.staff.department||'').trim(),managerBranchId=String(identity.staff.branch_id||'').trim();
+  const managerDepartment=identity.role==='MANAGER'?String(identity.staff.department||'').trim():'__not_manager__',managerBranchId=identity.role==='MANAGER'?String(identity.staff.branch_id||'').trim():'00000000-0000-4000-8000-000000000000';
   if(identity.role==='DOCTOR'&&!schedulingDoctorScope)return json(res,{error:'doctor_binding_required'},403);
   if(identity.role==='MANAGER'&&(!managerDepartment||!validUuid(managerBranchId)))return json(res,{error:'manager_scope_required'},403);
   if(req.method==='GET'){
