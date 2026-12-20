@@ -29,6 +29,7 @@ This registry is the architectural source of truth for GitHub Actions workflow o
 | `azaad-controlled-auth-parity-preflight.yml` | Controlled identity parity preflight | Read-only Appwrite identity reconciliation | Canonical controlled auth preflight |
 | `azaad-integration-gate.yml` | Cross-module integration | Cross-domain integration contracts | Canonical integration gate |
 | `azaad-marketing-security-gate.yml` | Marketing security boundary | Marketing/public-surface security contracts | Canonical domain gate |
+| `azaad-marketing-rbac-gate.yml` | Marketing role and channel ownership | API/RLS/Studio role matrix, channel lifecycle and historical-link immutability | Canonical Marketing RBAC gate |
 | `azaad-patient-360-gate.yml` | Patient 360 domain | Patient longitudinal/360 contracts | Canonical domain gate |
 | `azaad-patient-financial-integration.yml` | Patient-finance integration | Patient financial integration contract | Canonical integration gate |
 | `azaad-payments-reporting-gate.yml` | Payments/reporting | Payment and reporting contract | Canonical finance gate |

@@ -11,7 +11,7 @@
     OWNER:['bookings','calendar','doctors','services','schedules','posts','holidays','hours','staff','settings','account', ...ENTERPRISE_ADMIN_PANELS],
     ADMIN:['bookings','calendar','doctors','services','schedules','posts','holidays','hours','staff','settings','account', ...ENTERPRISE_ADMIN_PANELS],
     MANAGER:['bookings','calendar','doctors','services','schedules','posts','holidays','hours','staff','settings','account', ...ENTERPRISE_ADMIN_PANELS],
-    SECRETARY:['bookings'], RECEPTION:['bookings'], CASHIER:['bookings'], MARKETING:['posts','marketingEnterprisePanel']
+    SECRETARY:['bookings'], RECEPTION:['bookings'], CASHIER:['bookings'], MARKETING:['posts']
   };
   const getAuthenticatedRole = () => {
     const authenticatedState = window.AZAAD && window.AZAAD.state;
@@ -49,6 +49,10 @@
     const current = role();
     if (!current || current === 'DOCTOR') return;
     const allowed = new Set(ROLE_PANELS[current] || []);
+    const marketingOnly = current === 'MARKETING';
+    const stats = document.querySelector('.stats');
+    if (stats) { stats.hidden = marketingOnly; stats.setAttribute('aria-hidden', marketingOnly ? 'true' : 'false'); }
+    for (const id of ['refreshBtn', 'siteBtn']) { const control = document.getElementById(id); if (control) control.hidden = marketingOnly; }
     document.querySelectorAll('.tab[data-panel]').forEach(tab => {
       const visible = allowed.has(tab.dataset.panel);
       tab.hidden = !visible;
