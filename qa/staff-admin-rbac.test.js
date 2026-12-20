@@ -69,6 +69,8 @@ test('MANAGER without both assigned dimensions fails closed', () => {
 
 test('self-disable and unknown roles/actions fail closed', () => {
   assert.equal(authorizeStaffAdmin({actor:manager,action:'disable',target:manager}).allowed, false);
+  assert.equal(authorizeStaffAdmin({actor:admin,action:'disable',target:admin}).allowed, false);
+  assert.equal(authorizeStaffAdmin({actor:admin,action:'reactivate',target:admin}).allowed, false);
   assert.equal(authorizeStaffAdmin({actor:owner,action:'disable',target:owner}).allowed, false);
   assert.equal(authorizeStaffAdmin({actor:owner,action:'archive',target:owner}).allowed, false);
   assert.equal(authorizeStaffAdmin({actor:{id:'x',role:'UNKNOWN'},action:'list'}).allowed, false);

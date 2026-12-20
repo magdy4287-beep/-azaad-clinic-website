@@ -88,8 +88,11 @@ sec = [p for p in ROOT.rglob("*") if p.is_file() and p.suffix.lower() in {".js",
 st = "\n".join(read(p) for p in sec)
 require((ROOT / "change-password.html").exists(), "password page missing")
 security_tokens = st_api.lower() + "\n" + st.lower()
-for x, m in (("cannot_disable_self", "self-disable protection"), ("last_owner_protected", "last-owner protection"), ("password_update_failed", "password recovery")):
+for x, m in (("cannot_change_own_account_status", "self-disable protection"), ("last_owner_protected", "last-owner protection"), ("password_update_failed", "password recovery")):
     require(x in security_tokens, f"{m} missing")
+rbac_test = read(ROOT / "qa/staff-admin-rbac.test.js")
+require("actor:admin,action:'disable',target:admin" in rbac_test, "ADMIN self-disable regression test missing")
+require("actor:owner,action:'disable',target:owner" in rbac_test, "OWNER self-disable regression test missing")
 for x, m in (("suspend", "staff suspend capability"), ("disable", "staff disable capability"), ("reactivate", "staff reactivate capability")):
     require(x in security_tokens, f"{m} missing")
 
